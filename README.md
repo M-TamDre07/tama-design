@@ -11,6 +11,12 @@ Website resmi Tama Andrea Studio, studio independen yang berfokus pada desain gr
 - Backup pesan/masukan: Supabase sebagai penyimpanan utama, Formspree sebagai salinan tambahan, Telegram sebagai notifikasi operasional.
 - Migrasi database: `supabase/migrations/`.
 
+## Struktur repositori
+
+- Halaman publik berada di root (`*.html`), aset di `assets/`, gaya di `css/`, dan controller di `js/`.
+- `api/` berisi Vercel Functions; `supabase/migrations/` berisi migrasi database.
+- `docs/`, `supabase/`, dan `tests/` adalah materi internal pengembangan. `vercel.json` mengalihkan path tersebut ke beranda agar tidak tersaji sebagai halaman publik.
+
 ## Fitur aktif dalam implementasi
 
 - Katalog layanan desain grafis dari tabel `studio_services`.

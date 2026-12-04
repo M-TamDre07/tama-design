@@ -232,6 +232,21 @@
   ],
   "redirects": [
     {
+      "source": "/docs/(.*)",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/supabase/(.*)",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/tests/(.*)",
+      "destination": "/",
+      "permanent": false
+    },
+    {
       "source": "/servis.html",
       "destination": "/layanan.html",
       "permanent": true

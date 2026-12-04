@@ -408,8 +408,9 @@ async function loadStudioContent(){
  const newsTarget=$('#studioNews');
  const servicePreviewTarget=$('#serviceWorkPreview');
  const orderSelect=$('select[name="Layanan Dipilih"]');
+ const portfolioServiceFilter=$('#portfolioServiceFilter');
  const include=['config'];
- if(servicesTarget||orderSelect)include.push('services');
+ if(servicesTarget||orderSelect||portfolioServiceFilter)include.push('services');
  if(portfolioTarget||servicePreviewTarget||orderSelect)include.push('portfolio');
  if(faqTarget)include.push('faqs');
  if(paymentTarget)include.push('payments');
@@ -483,15 +484,15 @@ async function loadStudioContent(){
     const slug=option&&option.dataset.slug||'';
     if(!slug){servicePreviewTarget.innerHTML='<p class="muted">Pilih layanan untuk melihat contoh karya terkait.</p>';return;}
     const matches=portfolioItems.filter(item=>item.service_slug===slug).slice(0,3);
-    servicePreviewTarget.innerHTML=(matches.length?'<div class="ta-service-examples">'+renderPortfolio(matches)+'</div>':'<p class="muted">Contoh khusus layanan ini belum ditambahkan. Kamu tetap bisa melihat seluruh portofolio.')+
-      '<a class="btn btn-secondary" href="/karya.html?service='+encodeURIComponent(slug)+'">Lihat galeri karya</a></p>';
+    servicePreviewTarget.innerHTML=(matches.length?'<div class="ta-service-examples">'+renderPortfolio(matches)+'</div>':'<p class="muted">Contoh khusus layanan ini belum ditambahkan. Kamu tetap bisa melihat seluruh portofolio.</p>')+
+      '<a class="btn btn-secondary" href="/karya.html?service='+encodeURIComponent(slug)+'">Lihat galeri karya</a>';
    };
    if(!orderSelect.dataset.workPreviewBound){orderSelect.addEventListener('change',paintServiceExamples);orderSelect.dataset.workPreviewBound='1';}
    paintServiceExamples();
   }
   if(achievementsTarget){
    const items=Array.isArray(data.achievements)?data.achievements:[];
-   achievementsTarget.innerHTML=items.length?renderAchievements(items):emptyState('Belum ada prestasi yang dipublikasikan','Dokumentasi prestasi akan tampil setelah disetujui studio.');
+   achievementsTarget.innerHTML=items.length?renderAchievements(items):emptyState('Belum ada prestasi yang dipublikasikan','Dokumentasi prestasi akan tampil setelah disetujui studio. Sementara itu, kamu dapat melihat karya dan kabar terbaru studio.','<div class="actions"><a class="btn btn-secondary" href="/karya.html">Lihat karya</a><a class="btn btn-secondary" href="/berita.html">Baca berita</a></div>');
    reveal();
   }
   if(newsTarget){
