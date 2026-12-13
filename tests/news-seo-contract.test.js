@@ -22,7 +22,7 @@ test('article output has canonical, social and Article structured metadata for T
   assert.match(page, /datePublished/);
   assert.ok(page.includes("'@type': 'Article'"));
   assert.match(page, /name:\s*'Tama Andrea'/);
-  assert.match(page, /const esc=/);
+  assert.ok(page.includes('const esc ='));
 });
 
 test('Notes sitemap is exposed and linked from robots.txt', () => {
