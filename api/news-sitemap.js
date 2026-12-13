@@ -8,7 +8,7 @@ module.exports=async function newsSitemap(req,res){
  let rows=[];
  try{rows=await rest('studio_news',{query:{select:'slug,published_at,updated_at',status:'eq.published',order:'published_at.desc',limit:'500'}});}catch(_){}
  const entries=(Array.isArray(rows)?rows:[]).filter(x=>/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(String(x.slug||''))).map(x=>{
-  const loc=SITE+'/berita/'+encodeURIComponent(x.slug),last=iso(x.updated_at)||iso(x.published_at);
+  const loc=SITE+'/notes/'+encodeURIComponent(x.slug),last=iso(x.updated_at)||iso(x.published_at);
   return '<url><loc>'+xml(loc)+'</loc>'+(last?'<lastmod>'+xml(last)+'</lastmod>':'')+'<changefreq>monthly</changefreq><priority>0.6</priority></url>';
  }).join('');
  const body='<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+entries+'</urlset>';

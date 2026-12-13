@@ -102,10 +102,13 @@ test('order quantity, size and reference are preserved in the existing customer 
   assert.match(publicApi, /Referensi/);
 });
 
-test('published news require a public cover image', () => {
-  assert.ok(adminApi.includes("status === 'published' && !coverMediaId"));
-  assert.ok(adminApi.includes("status === 'published' && !hasCoverMedia"));
-  assert.ok(adminApi.includes("NEWS_COVER_REQUIRED"));
+test('published Notes can be text-first with an optional public cover image', () => {
+  assert.ok(!adminApi.includes("status === 'published' && !coverMediaId"));
+  assert.ok(!adminApi.includes("status === 'published' && !hasCoverMedia"));
+  assert.ok(!adminApi.includes("NEWS_COVER_REQUIRED"));
+  assert.ok(adminApi.includes("const hasStaticCover = isAllowedLocalNewsCover(coverImageUrl);"));
+  assert.ok(adminApi.includes("cover_image_url: coverMediaId ? '' : (hasStaticCover ? coverImageUrl : '')"));
+  assert.ok(adminApi.includes("status === 'published' ? now : null"));
 });
 
 test('portfolio edits clear stale media and service relationships', () => {
@@ -136,5 +139,5 @@ test('static news cover validation rejects external and non-WebP paths', () => {
   assert.ok(adminApi.includes('function isAllowedLocalNewsCover(value)'));
   assert.ok(adminApi.includes("const prefix = '/assets/images/news/'"));
   assert.ok(adminApi.includes("return /^[a-z0-9-]+[.]webp$/.test(path.slice(prefix.length));"));
-  assert.ok(adminApi.includes('isAllowedLocalNewsCover(existing[0].cover_image_url)'));
+  assert.ok(adminApi.includes('const hasStaticCover = isAllowedLocalNewsCover(coverImageUrl);'));
 });

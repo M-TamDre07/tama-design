@@ -219,7 +219,7 @@ test('explicit browser-deny policy migration preserves zero direct grants', () =
   assert.ok(migration.includes('revoke all'));
 });
 
-test('Vercel configuration reopens graphic design routes and preserves private admin headers', async () => {
+test('Vercel configuration serves the personal website and preserves private admin headers', async () => {
   const fs = require('node:fs');
   const path = require('node:path');
   const config = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'vercel.json'), 'utf8'));
@@ -252,6 +252,5 @@ test('Vercel configuration reopens graphic design routes and preserves private a
       route + ' should be served by the active studio website'
     );
   }
-  assert.ok((config.redirects || []).some(item => item.source === '/servis.html' && item.destination === '/layanan.html'),
-    'retired IT service route should lead to the graphic design catalog');
+  assert.ok((config.redirects || []).some(item => item.source === '/servis.html' && item.destination === '/#explore'), 'retired studio service route should lead to the personal Explore section');
 });

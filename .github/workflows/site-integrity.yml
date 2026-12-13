@@ -2,7 +2,7 @@ name: Site integrity
 
 on:
   push:
-    branches: [main, feat/media-library-news-achievements]
+    branches: [main, feat/media-library-news-achievements, feat/tama-andrea-personal-tech]
   pull_request:
     branches: [main]
   schedule:
@@ -102,7 +102,7 @@ jobs:
               for ref in refs:
                   if ref.startswith('/api/') or ref.startswith('//'):
                       continue
-                  target = root / unquote(ref).lstrip('/')
+                  target = root / ('admin.html' if ref.rstrip('/') == '/admin' else unquote(ref).lstrip('/'))
                   if not target.exists():
                       errors.append(f'{path}: missing {ref}')
           if errors:
