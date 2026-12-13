@@ -219,7 +219,7 @@ test('explicit browser-deny policy migration preserves zero direct grants', () =
   assert.ok(migration.includes('revoke all'));
 });
 
-test('Vercel configuration reopens graphic design routes and preserves private admin headers', async () => {
+test('Vercel configuration serves the personal website and preserves private admin headers', async () => {
   const fs = require('node:fs');
   const path = require('node:path');
   const config = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'vercel.json'), 'utf8'));
