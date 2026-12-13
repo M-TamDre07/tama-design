@@ -36,7 +36,7 @@ test('Notes sitemap is exposed and linked from robots.txt', () => {
 test('homepage and dynamic Notes cards point to the personal brand content model', () => {
   const home = read('index.html');
   const app = read('js/personal-tech.js');
-  assert.match(home, /Tama Andrea — Technology, Digital &amp; Computing/);
+  assert.ok(home.includes('Tama Andrea — Technology, Digital & Computing'));
   assert.match(home, /id="notesGrid"/);
   assert.match(home, /id="experimentsGrid"/);
   assert.match(app, /href = '\/notes\/'/);
