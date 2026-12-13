@@ -70,14 +70,17 @@ function renderAudit(){
  $('#auditBody').innerHTML=currentAudit.map(function(a){return '<tr><td>'+escapeHtml(fmtDate(a.created_at))+'</td><td>'+escapeHtml(a.actor_email||'—')+'</td><td>'+escapeHtml(a.action)+'</td><td>'+escapeHtml(JSON.stringify(a.details||{}))+'</td></tr>';}).join('')||'<tr><td colspan="4">Belum ada aktivitas.</td></tr>';
 }
 function renderSiteContent(){
- $('#siteHeroStart').value=currentSiteConfig.heroTitleStart||'';
- $('#siteHeroAccent').value=currentSiteConfig.heroTitleAccent||'';
- $('#siteHeroDescription').value=currentSiteConfig.heroDescription||'';
+ $('#siteHeroStart').value=currentSiteConfig.brandVersion==='personal-tech-v1'?(currentSiteConfig.heroTitleStart||'Exploring the digital world,'):'Exploring the digital world,';
+ $('#siteHeroAccent').value=currentSiteConfig.brandVersion==='personal-tech-v1'?(currentSiteConfig.heroTitleAccent||'one idea at a time.'):'one idea at a time.';
+ $('#siteHeroDescription').value=currentSiteConfig.brandVersion==='personal-tech-v1'?(currentSiteConfig.heroDescription||'Hi, saya Tama Andrea. Saya mengeksplorasi komputer, Linux, jaringan, teknologi digital, dan AI.'):'Hi, saya Tama Andrea. Saya mengeksplorasi komputer, Linux, jaringan, teknologi digital, dan AI—lalu mendokumentasikan hal yang saya pelajari, uji, dan temukan.';
  $('#siteStudioName').value=currentSiteConfig.studioName||'Tama Andrea';
  $('#siteLocationLabel').value=currentSiteConfig.tagline||'PERSONAL TECHNOLOGY / INDONESIA';
  $('#siteWhatsapp').value=currentSiteConfig.tiktokUrl||'https://www.tiktok.com/@TamaAndrea01';
  $('#siteFooterDescription').value=currentSiteConfig.footerDescription||'A personal space for technology, digital exploration, and continuous learning.';
- $('#siteRevisionPolicy').value=currentSiteConfig.instagramUrl||'https://www.instagram.com/tamaandrea.id/';\n $('#siteGithubUrl').value=currentSiteConfig.githubUrl||'https://github.com/M-TamDre07';\n $('#siteAboutTitle').value=currentSiteConfig.aboutTitle||'Belajar, mencoba, lalu membagikan.';\n $('#siteAboutDescription').value=currentSiteConfig.aboutDescription||'Saya percaya teknologi paling menarik ketika kita tidak hanya menggunakannya, tetapi juga memahami cara kerjanya.';
+ $('#siteRevisionPolicy').value=currentSiteConfig.instagramUrl||'https://www.instagram.com/tamaandrea.id/';
+ $('#siteGithubUrl').value=currentSiteConfig.githubUrl||'https://github.com/M-TamDre07';
+ $('#siteAboutTitle').value=currentSiteConfig.aboutTitle||'Belajar, mencoba, lalu membagikan.';
+ $('#siteAboutDescription').value=currentSiteConfig.aboutDescription||'Saya percaya teknologi paling menarik ketika kita tidak hanya menggunakannya, tetapi juga memahami cara kerjanya.';
 }
 function renderStudioServices(){
  $('#studioServicesBody').innerHTML=currentStudioServices.map(function(item){
@@ -224,7 +227,8 @@ $('#siteContentForm').addEventListener('submit',function(e){
   heroTitleStart:$('#siteHeroStart').value.trim(),
   heroTitleAccent:$('#siteHeroAccent').value.trim(),
   heroDescription:$('#siteHeroDescription').value.trim(),
-  studioName:$('#siteStudioName').value.trim(),\n  brandVersion:'personal-tech-v1',
+  studioName:$('#siteStudioName').value.trim(),
+  brandVersion:'personal-tech-v1',
   tagline:$('#siteLocationLabel').value.trim(),
   tiktokUrl:$('#siteWhatsapp').value.trim(),
   instagramUrl:$('#siteRevisionPolicy').value.trim(),
