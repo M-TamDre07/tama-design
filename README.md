@@ -28,7 +28,7 @@ The existing `studio_*` table names are retained for backward compatibility; pub
 
 The static site uses progressive enhancement:
 
-- **GSAP 3.13 + ScrollTrigger** for word-by-word heading reveals and scroll-triggered entrance effects.
+- **GSAP 3.15.1 + ScrollTrigger** for word-by-word heading reveals and scroll-triggered entrance effects.
 - **Motion 15.0.2 (JavaScript API)** for card reveal and small hover interactions. This is the framework-independent JS API, not Motion for React.
 - **Lenis 1.3.30** for optional smooth scrolling, synchronized to the GSAP ticker when both are available.
 - Reduced-motion preferences disable non-essential animation. The site remains readable and usable if any animation library fails to load.
