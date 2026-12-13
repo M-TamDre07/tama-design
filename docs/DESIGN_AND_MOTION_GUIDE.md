@@ -29,6 +29,8 @@ The visual system aims for high contrast, strong geometry, and a practical edito
 
 ## Animation responsibilities
 
+Pinned library versions in the current implementation: GSAP 3.15.1, Motion 15.0.2, and Lenis 1.3.30. Keep the versions pinned and update them deliberately after checking release notes and browser compatibility.
+
 Do not let three animation libraries compete for the same element.
 
 ### GSAP + ScrollTrigger
