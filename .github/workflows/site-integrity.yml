@@ -102,7 +102,7 @@ jobs:
               for ref in refs:
                   if ref.startswith('/api/') or ref.startswith('//'):
                       continue
-                  target = root / unquote(ref).lstrip('/')
+                  target = root / ('admin.html' if ref.rstrip('/') == '/admin' else unquote(ref).lstrip('/'))
                   if not target.exists():
                       errors.append(f'{path}: missing {ref}')
           if errors:
