@@ -145,7 +145,7 @@ async function readCatalogBootstrap(req, res) {
   keys.forEach((key,index) => {
     if (key === 'config') {
       const row = Array.isArray(values[index]) ? values[index][0] : null;
-      payload.config = { ...catalogConfigFallback(), ...((row && row.config) || {}) };
+      const savedConfig = row && row.config && row.config.brandVersion === 'personal-tech-v1' ? row.config : {};\n      payload.config = { ...catalogConfigFallback(), ...savedConfig };
     } else payload[key] = Array.isArray(values[index]) ? values[index] : [];
   });
   return sendCatalogJson(res, payload);
