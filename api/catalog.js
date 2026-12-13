@@ -56,7 +56,7 @@ async function readPublicPortfolio(req) {
     if (!isMissingCmsSchema(error)) throw error;
     rows = await rest('studio_portfolio', {
       query: {
-        select: 'id,title,category,description,image_url,alt_text,featured,sort_order,project_url,repository_url,stack',
+        select: 'id,title,category,description,image_url,alt_text,featured,sort_order',
         active: 'eq.true',
         order: 'featured.desc,sort_order.asc,created_at.desc',
         limit: '100'
