@@ -11,7 +11,7 @@ test('Notes use server-rendered /notes routes while preserving redirects from ol
   const config = JSON.parse(read('vercel.json'));
   assert.ok(config.rewrites.some(rule => rule.source === '/notes/:slug' && rule.destination === '/api/news-page'));
   assert.ok(config.redirects.some(rule => rule.source === '/berita/:slug' && rule.destination === '/notes/:slug'));
-  assert.match(read('api/news-page.js'), /status:\s*'eq\\.published'/);
+  assert.ok(read('api/news-page.js').includes("status: 'eq.published'"));
 });
 
 test('article output has canonical, social and Article structured metadata for Tama Andrea', () => {
@@ -20,7 +20,7 @@ test('article output has canonical, social and Article structured metadata for T
   assert.match(page, /og:type/);
   assert.match(page, /twitter:card/);
   assert.match(page, /datePublished/);
-  assert.match(page, /"@type":\s*"Article"/);
+  assert.ok(page.includes("'@type': 'Article'"));
   assert.match(page, /name:\s*'Tama Andrea'/);
   assert.match(page, /const esc=/);
 });
@@ -28,7 +28,7 @@ test('article output has canonical, social and Article structured metadata for T
 test('Notes sitemap is exposed and linked from robots.txt', () => {
   const config = JSON.parse(read('vercel.json'));
   assert.ok(config.rewrites.some(rule => rule.source === '/notes-sitemap.xml' && rule.destination === '/api/news-sitemap'));
-  assert.match(read('robots.txt'), /notes-sitemap\\.xml/);
+  assert.ok(read('robots.txt').includes('notes-sitemap.xml'));
   assert.match(read('api/news-sitemap.js'), /studio_news/);
   assert.match(read('api/news-sitemap.js'), /\/notes\//);
 });
@@ -39,7 +39,7 @@ test('homepage and dynamic Notes cards point to the personal brand content model
   assert.ok(home.includes('Tama Andrea — Technology, Digital & Computing'));
   assert.match(home, /id="notesGrid"/);
   assert.match(home, /id="experimentsGrid"/);
-  assert.match(app, /href = '\/notes\/'/);
+  assert.ok(app.includes("const href = '/notes/'"));
   assert.match(app, /renderExperiments/);
   assert.match(read('css/personal-tech.css'), /\.topic-card/);
   assert.match(read('css/personal-note.css'), /\.note-prose/);
