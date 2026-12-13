@@ -8,7 +8,7 @@
 <title>Admin Workspace — Tama Andrea</title>
 <link rel="stylesheet" href="/css/admin.css"><link rel="stylesheet" href="/css/studio-maintenance.css">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0" defer></script>
-<link rel="stylesheet" href="/css/admin-reference.css"><link rel="stylesheet" href="/css/media-cms.css">
+<link rel="stylesheet" href="/css/admin-reference.css"><link rel="stylesheet" href="/css/media-cms.css"><link rel="stylesheet" href="/css/personal-admin.css">
 </head>
 <body>
 <a class="admin-skip" href="#adminMain">Lewati ke konten utama</a>
@@ -66,7 +66,7 @@
     <p id="dashboardStatus" class="status" role="status" aria-live="polite"></p>
     <div id="systemStatus" class="note system-status" role="status">Status sistem ditampilkan setelah data admin berhasil dimuat.</div>
   </div>
-  <section id="tab-orders" class="card section-card orders-section" aria-labelledby="tabBtn-orders" tabindex="-1">
+  <section id="tab-orders" class="card hidden section-card orders-section" aria-labelledby="tabBtn-orders" tabindex="-1">
     <div class="section-head"><div><span class="eyebrow">Order management</span><h2>Ruang kerja pesanan</h2><p class="muted">Pantau permintaan baru, progres produksi, pembayaran, dan tindak lanjut dalam satu tempat.</p></div><button class="btn" id="refreshBtn" data-icon="refresh-cw" data-icon-position="before">Muat ulang</button></div>
     <div class="orders-overview" aria-label="Ringkasan pesanan">
       <article class="order-stat"><span>Total aktif</span><strong id="ordersTotal">0</strong><small>Pesanan yang belum diarsipkan</small></article>
@@ -98,7 +98,7 @@
     </form>
     <div class="table-wrap"><table><thead><tr><th>Tanggal</th><th>Status</th><th>Jam</th><th>Catatan</th><th>Diperbarui</th></tr></thead><tbody id="scheduleBody"></tbody></table></div>
   </section>
-  <section id="tab-content" class="card hidden section-card" aria-labelledby="tabBtn-content" tabindex="-1">
+  <section id="tab-content" class="card section-card" aria-labelledby="tabBtn-content" tabindex="-1">
     <div class="section-head"><div><span class="eyebrow">Website content</span><h2>Profile &amp; homepage content</h2></div></div>
     <p class="muted">Edit identitas, headline, deskripsi, dan tautan sosial. Perubahan akan dibaca website publik setelah disimpan.</p>
     <form id="siteContentForm" class="grid">
