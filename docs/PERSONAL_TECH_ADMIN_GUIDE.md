@@ -1,0 +1,98 @@
+# Personal Website CMS Guide
+
+This guide describes the editorial workflow for the Tama Andrea personal technology website.
+
+## 1. Admin access
+
+1. Open `https://tamaandrea.vercel.app/admin`.
+2. Enter the approved Supabase Auth email and password.
+3. Enter the six-digit one-time code sent to the private Telegram admin group.
+4. Use the Logout button when finished on a shared device.
+
+Admin API access depends on all of the following:
+- A confirmed Supabase Auth user.
+- That user's UUID listed in the Vercel Production environment variable `ADMIN_USER_IDS`.
+- A configured Telegram bot token and private chat/group identifier.
+- The Supabase URL and server-side secret/publishable credentials configured in Vercel.
+
+Do not send passwords, OTP codes, Telegram bot tokens, or Supabase secret keys through chat or commit them to Git. Configure secrets directly in the provider dashboards.
+
+## 2. Profile & Homepage
+
+Use this tab to update the public-facing profile:
+- **Hero headline — main phrase:** first part of the homepage headline.
+- **Hero headline — accent phrase:** second phrase used to complete the headline.
+- **Hero introduction:** short introduction displayed below the headline.
+- **Nama personal brand:** normally Tama Andrea.
+- **Brand tagline / eyebrow:** short label above the hero heading.
+- **TikTok / Instagram / GitHub URLs:** full HTTPS profile links.
+- **About headline and description:** the About section.
+- **Footer description:** short closing description.
+
+Keep the hero introduction concise. It should describe what the site covers rather than promise services or expertise that is not being offered.
+
+## 3. Media Library
+
+1. Choose a PNG, JPEG, or WebP image.
+2. Select the purpose (Experiments, Milestones, Notes, or Profile / general).
+3. Choose visibility:
+   - **Private:** admin-only; do not use it as a public cover.
+   - **Public:** can be shown on the public website.
+4. Add concise alt text and an optional internal caption.
+5. Upload. The browser converts the image to WebP and requests a short-lived signed upload URL from the server.
+
+Before making an image public, check that it does not reveal private addresses, identity numbers, signatures, QR codes, account numbers, or other personal data.
+
+## 4. Experiments
+
+Use Experiments for projects and technical explorations—not client design work. Suggested examples:
+- Debian/Linux setup and troubleshooting notes.
+- Small scripts or open-source utilities.
+- Networking or telecom experiments.
+- AI tool experiments and automations.
+- Websites, apps, or prototypes.
+
+For each item:
+1. Enter a clear project title.
+2. Pick a category such as Computing, AI, Networking, Software, or Experiment.
+3. Add a short factual description.
+4. Upload a public preview image if useful.
+5. Optionally add a live/demo HTTPS URL.
+6. Optionally add a public source repository HTTPS URL.
+7. Enter technology tags separated by commas (for example: `Debian, Python, Supabase`).
+8. Enable “Tampilkan di website” only when the item is ready to be public.
+9. Save and verify the Experiments section.
+
+Do not publish private repository links or secrets in descriptions.
+
+## 5. Notes & Articles
+
+Notes can be tutorials, explainers, opinions, research notes, reviews, or learning journals.
+
+1. Enter a specific title.
+2. Create or review the slug. Slugs should use lowercase letters, digits, and hyphens.
+3. Choose a topic/category (for example Computing, Linux, AI, Networking, Telecom, or Digital).
+4. Write a concise summary of at least 10 characters.
+5. Write the article body in plain text. Separate paragraphs with a blank line.
+6. An optional public cover image can be selected from Media Library.
+7. Save as Draft to keep it private, or Published to show it publicly.
+8. Published articles are available at `/notes/{slug}` and are added to the dynamic notes sitemap.
+
+The content editor intentionally stores plain text, not raw HTML. This protects the public site from embedded scripts and unsafe markup.
+
+## 6. Milestones
+
+Use Milestones for meaningful learning or community milestones. Only upload certificates or recognitions after checking the image for private personal data. If a milestone does not need to be public, keep it in Draft or Archived status.
+
+## 7. Publishing checklist
+
+- Title and summary are clear and accurate.
+- Images are public only when intended.
+- Alt text describes the visible content.
+- External URLs use HTTPS and open the correct destination.
+- No phone numbers, home addresses, OTPs, API keys, or private account details appear in public content.
+- Confirm the homepage card and individual Notes URL after publishing.
+
+## 8. Retiring legacy content
+
+The old studio content is hidden with reversible status changes. Do not delete the database tables or audit records as part of routine editorial changes. Keep authentication, Storage buckets, RLS policies, and audit history intact.
