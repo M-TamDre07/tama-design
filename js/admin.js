@@ -224,7 +224,7 @@ $('#siteContentForm').addEventListener('submit',function(e){
   heroTitleStart:$('#siteHeroStart').value.trim(),
   heroTitleAccent:$('#siteHeroAccent').value.trim(),
   heroDescription:$('#siteHeroDescription').value.trim(),
-  studioName:$('#siteStudioName').value.trim(),
+  studioName:$('#siteStudioName').value.trim(),\n  brandVersion:'personal-tech-v1',
   tagline:$('#siteLocationLabel').value.trim(),
   tiktokUrl:$('#siteWhatsapp').value.trim(),
   instagramUrl:$('#siteRevisionPolicy').value.trim(),
