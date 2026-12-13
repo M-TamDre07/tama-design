@@ -757,21 +757,26 @@ async function handlePost(req, res, actor, body) {
   }
 
   if (action === 'savePortfolioItem') {
-    const id = clean(body.id, 64), title = clean(body.title, 140), category = clean(body.category, 80) || 'Desain Grafis';
+    const id = clean(body.id, 64), title = clean(body.title, 140), category = clean(body.category, 80) || 'Technology';
     const description = clean(body.description, 1200), imageUrl = clean(body.imageUrl, 1000), altText = clean(body.altText, 240);
     const mediaAssetId = clean(body.mediaAssetId, 64);
     const serviceId = clean(body.serviceId, 64);
+    const projectUrl = clean(body.projectUrl, 1000), repositoryUrl = clean(body.repositoryUrl, 1000);
+    const rawStack = Array.isArray(body.stack) ? body.stack : String(body.stack || '').split(',');
+    const stackTags = Array.from(new Set(rawStack.map(value => clean(value, 32)).filter(Boolean))).slice(0, 10);
     const sortOrder = Number.isFinite(Number(body.sortOrder)) ? Math.max(0, Math.min(9999, Number(body.sortOrder))) : 100;
-    if (!title || (!mediaAssetId && !/^(https:\/\/|\/assets\/)/.test(imageUrl))) {
-      const error = new Error('Judul dan gambar publik wajib dipilih.'); error.statusCode = 400; throw error;
+    if (!title || (!mediaAssetId && !/^(https:\/\/|\/assets\/)/.test(imageUrl)) ||
+        (projectUrl && !/^https:\/\/[^\s]+$/i.test(projectUrl)) ||
+        (repositoryUrl && !/^https:\/\/[^\s]+$/i.test(repositoryUrl))) {
+      const error = new Error('Judul, gambar publik, atau tautan project tidak valid.'); error.statusCode = 400; throw error;
     }
     if (mediaAssetId) await requireMediaAsset(mediaAssetId, true);
-    if (serviceId && !/^[0-9a-f-]{36}$/i.test(serviceId)) { const error = new Error('Layanan terkait tidak valid.'); error.statusCode = 400; throw error; }
-    const payload = { title, category, description, image_url: mediaAssetId ? '' : imageUrl, media_asset_id: mediaAssetId || null, service_id: serviceId || null, alt_text: altText || title, active: body.active !== false, featured: body.featured === true, sort_order: sortOrder, updated_at: new Date().toISOString() };
+    if (serviceId && !/^[0-9a-f-]{36}$/i.test(serviceId)) { const error = new Error('Relasi tidak valid.'); error.statusCode = 400; throw error; }
+    const payload = { title, category, description, image_url: mediaAssetId ? '' : imageUrl, media_asset_id: mediaAssetId || null, service_id: serviceId || null, project_url: projectUrl, repository_url: repositoryUrl, stack: stackTags, alt_text: altText || title, active: body.active !== false, featured: body.featured === true, sort_order: sortOrder, updated_at: new Date().toISOString() };
     const rows = id
       ? await rest('studio_portfolio', { method: 'PATCH', query: { id: 'eq.' + id }, body: payload, prefer: 'return=representation' })
       : await rest('studio_portfolio', { method: 'POST', body: [payload], prefer: 'return=representation' });
-    if (!Array.isArray(rows) || !rows[0]) { const error = new Error('Item portofolio gagal disimpan.'); error.statusCode = 404; throw error; }
+    if (!Array.isArray(rows) || !rows[0]) { const error = new Error('Item eksperimen gagal disimpan.'); error.statusCode = 404; throw error; }
     await audit(actor, id ? 'PORTFOLIO_UPDATED' : 'PORTFOLIO_CREATED', { portfolio_id: rows[0].id }, req);
     return sendJson(res, 200, { status: 'ok', item: rows[0] });
   }
