@@ -102,10 +102,13 @@ test('order quantity, size and reference are preserved in the existing customer 
   assert.match(publicApi, /Referensi/);
 });
 
-test('published news require a public cover image', () => {
-  assert.ok(adminApi.includes("status === 'published' && !coverMediaId"));
-  assert.ok(adminApi.includes("status === 'published' && !hasCoverMedia"));
-  assert.ok(adminApi.includes("NEWS_COVER_REQUIRED"));
+test('published Notes can be text-first with an optional public cover image', () => {
+  assert.ok(!adminApi.includes("status === 'published' && !coverMediaId"));
+  assert.ok(!adminApi.includes("status === 'published' && !hasCoverMedia"));
+  assert.ok(!adminApi.includes("NEWS_COVER_REQUIRED"));
+  assert.ok(adminApi.includes("const hasStaticCover = isAllowedLocalNewsCover(coverImageUrl);"));
+  assert.ok(adminApi.includes("cover_image_url: coverMediaId ? '' : (hasStaticCover ? coverImageUrl : '')"));
+  assert.match(adminApi, /status:\s*'published'/);
 });
 
 test('portfolio edits clear stale media and service relationships', () => {
