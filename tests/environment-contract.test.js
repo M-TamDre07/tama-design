@@ -253,5 +253,4 @@ test('Vercel configuration serves the personal website and preserves private adm
     );
   }
   assert.ok((config.redirects || []).some(item => item.source === '/servis.html' && item.destination === '/#explore'), 'retired studio service route should lead to the personal Explore section');
-    'retired IT service route should lead to the graphic design catalog');
 });
