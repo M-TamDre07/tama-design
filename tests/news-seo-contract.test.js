@@ -1,38 +1,46 @@
 'use strict';
-const test=require('node:test');
-const assert=require('node:assert/strict');
-const fs=require('node:fs');
-const path=require('node:path');
-const root=path.join(__dirname,'..');
-const read=name=>fs.readFileSync(path.join(root,name),'utf8');
 
-test('news article URLs use server rendering and only published records',()=>{
- const config=JSON.parse(read('vercel.json'));
- assert.ok(config.rewrites.some(rule=>rule.source==='/berita/:slug'&&rule.destination==='/api/news-page'));
- assert.match(read('api/news-page.js'),/status:'eq\.published'/);
- assert.match(read('api/news-page.js'),/NewsArticle/);
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const root = path.join(__dirname, '..');
+const read = name => fs.readFileSync(path.join(root, name), 'utf8');
+
+test('Notes use server-rendered /notes routes while preserving redirects from old article URLs', () => {
+  const config = JSON.parse(read('vercel.json'));
+  assert.ok(config.rewrites.some(rule => rule.source === '/notes/:slug' && rule.destination === '/api/news-page'));
+  assert.ok(config.redirects.some(rule => rule.source === '/berita/:slug' && rule.destination === '/notes/:slug'));
+  assert.match(read('api/news-page.js'), /status:\s*'eq\\.published'/);
 });
-test('article output includes canonical, social and structured metadata',()=>{
- const page=read('api/news-page.js');
- assert.match(page,/rel="canonical"/);
- assert.match(page,/og:type/);
- assert.match(page,/twitter:card/);
- assert.match(page,/datePublished/);
- assert.match(page,/const esc=/);
+
+test('article output has canonical, social and Article structured metadata for Tama Andrea', () => {
+  const page = read('api/news-page.js');
+  assert.match(page, /rel="canonical"/);
+  assert.match(page, /og:type/);
+  assert.match(page, /twitter:card/);
+  assert.match(page, /datePublished/);
+  assert.match(page, /"@type":\s*"Article"/);
+  assert.match(page, /name:\s*'Tama Andrea'/);
+  assert.match(page, /const esc=/);
 });
-test('news sitemap is exposed and linked from robots.txt',()=>{
- const config=JSON.parse(read('vercel.json'));
- assert.ok(config.rewrites.some(rule=>rule.source==='/news-sitemap.xml'&&rule.destination==='/api/news-sitemap'));
- assert.match(read('robots.txt'),/news-sitemap\.xml/);
- assert.match(read('api/news-sitemap.js'),/studio_news/);
+
+test('Notes sitemap is exposed and linked from robots.txt', () => {
+  const config = JSON.parse(read('vercel.json'));
+  assert.ok(config.rewrites.some(rule => rule.source === '/notes-sitemap.xml' && rule.destination === '/api/news-sitemap'));
+  assert.match(read('robots.txt'), /notes-sitemap\\.xml/);
+  assert.match(read('api/news-sitemap.js'), /studio_news/);
+  assert.match(read('api/news-sitemap.js'), /\/notes\//);
 });
-test('listing cards link to clean article URLs and the one-card layout fills the page',()=>{
- assert.match(read('js/site.js'),/href="\/berita\/'\+slug/);
- assert.match(read('css/news-editorial.css'),/\.ta-news-card:only-child/);
- assert.match(read('css/news-editorial.css'),/\.news-article-layout/);
-});
-test('home and listing provide descriptive structured metadata',()=>{
- assert.match(read('index.html'),/"@type":"Organization"/);
- assert.match(read('berita.html'),/"@type":"CollectionPage"/);
- assert.match(read('berita.html'),/twitter:card/);
+
+test('homepage and dynamic Notes cards point to the personal brand content model', () => {
+  const home = read('index.html');
+  const app = read('js/personal-tech.js');
+  assert.match(home, /Tama Andrea — Technology, Digital &amp; Computing/);
+  assert.match(home, /id="notesGrid"/);
+  assert.match(home, /id="experimentsGrid"/);
+  assert.match(app, /href = '\/notes\/'/);
+  assert.match(app, /renderExperiments/);
+  assert.match(read('css/personal-tech.css'), /\.topic-card/);
+  assert.match(read('css/personal-note.css'), /\.note-prose/);
 });
