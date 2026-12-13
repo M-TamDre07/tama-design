@@ -46,7 +46,7 @@ async function readPublicPortfolio(req) {
   try {
     rows = await rest('studio_portfolio', {
       query: {
-        select: 'id,title,category,description,image_url,alt_text,featured,sort_order,media_asset_id,service_id',
+        select: 'id,title,category,description,image_url,alt_text,featured,sort_order,media_asset_id,service_id,project_url,repository_url,stack',
         active: 'eq.true',
         order: 'featured.desc,sort_order.asc,created_at.desc',
         limit: '100'
@@ -56,7 +56,7 @@ async function readPublicPortfolio(req) {
     if (!isMissingCmsSchema(error)) throw error;
     rows = await rest('studio_portfolio', {
       query: {
-        select: 'id,title,category,description,image_url,alt_text,featured,sort_order',
+        select: 'id,title,category,description,image_url,alt_text,featured,sort_order,project_url,repository_url,stack',
         active: 'eq.true',
         order: 'featured.desc,sort_order.asc,created_at.desc',
         limit: '100'
@@ -122,7 +122,7 @@ async function readPublicNews(req) {
 }
 
 function catalogConfigFallback() {
-  return { version: '2026.11', studioName: 'Tama Andrea Studio', serviceFocus: 'Desain Grafis', locationLabel: 'Kalianda · Lampung Selatan', currency: 'IDR', revisionPolicy: 'Revisi mengikuti ruang lingkup yang disepakati sebelum pengerjaan.' };
+  return { version: '2026.12', studioName: 'Tama Andrea', tagline: 'PERSONAL TECHNOLOGY / INDONESIA', heroTitleStart: 'Exploring the digital world,', heroTitleAccent: 'one idea at a time.', heroDescription: 'Hi, saya Tama Andrea. Saya mengeksplorasi komputer, Linux, jaringan, teknologi digital, dan AI—lalu mendokumentasikan hal yang saya pelajari, uji, dan temukan.', aboutTitle: 'Belajar, mencoba, lalu membagikan.', aboutDescription: 'Saya percaya teknologi paling menarik ketika kita tidak hanya menggunakannya, tetapi juga memahami cara kerjanya. Website ini menjadi ruang untuk mencatat proses belajar, berbagi temuan, dan mengarsipkan eksperimen digital.', footerDescription: 'A personal space for technology, digital exploration, and continuous learning.', tiktokUrl: 'https://www.tiktok.com/@TamaAndrea01', instagramUrl: 'https://www.instagram.com/tamaandrea.id/', githubUrl: 'https://github.com/M-TamDre07' };
 }
 async function readCatalogBootstrap(req, res) {
   const available = ['config','services','portfolio','faqs','payments','reviews','achievements','news'];
@@ -145,7 +145,7 @@ async function readCatalogBootstrap(req, res) {
   keys.forEach((key,index) => {
     if (key === 'config') {
       const row = Array.isArray(values[index]) ? values[index][0] : null;
-      payload.config = { ...catalogConfigFallback(), ...((row && row.config) || {}), serviceFocus: 'Desain Grafis' };
+      payload.config = { ...catalogConfigFallback(), ...((row && row.config) || {}) };
     } else payload[key] = Array.isArray(values[index]) ? values[index] : [];
   });
   return sendCatalogJson(res, payload);
