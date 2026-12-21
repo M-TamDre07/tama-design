@@ -4,7 +4,7 @@ This guide describes the editorial workflow for the Tama Andrea personal technol
 
 ## 1. Admin access
 
-1. Open `https://tamaandrea.vercel.app/admin`.
+1. Open the private workspace URL provided by the site owner. The old `/admin` and `/admin.html` paths are disabled.
 2. Enter the approved Supabase Auth email and password.
 3. Enter the six-digit one-time code sent to the private Telegram admin group.
 4. Use the Logout button when finished on a shared device.
@@ -17,7 +17,7 @@ Admin API access depends on all of the following:
 
 Do not send passwords, OTP codes, Telegram bot tokens, or Supabase secret keys through chat or commit them to Git. Configure secrets directly in the provider dashboards.
 
-## 2. Profile & Homepage
+## 2. Device and session security\n\nThe Security & Devices tab records a coarse device category, browser family, operating system, login time, and an HMAC of the IP address. It does not collect precise location, hardware serials, or invasive device fingerprints. Admins can revoke an existing device session. Revocation blocks the admin API through the existing Telegram-verified session check.\n\nThe built-in arithmetic challenge is a lightweight first-party anti-automation check, not a replacement for the existing Supabase password and Telegram OTP factors.\n\n## 3. Profile & Homepage
 
 Use this tab to update the public-facing profile:
 - **Hero headline — main phrase:** first part of the homepage headline.
