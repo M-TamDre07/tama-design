@@ -105,7 +105,7 @@ test('admin HTML, JavaScript, and stylesheets remain connected without inline co
   const fs = require('node:fs');
   const path = require('node:path');
   const root = path.join(__dirname, '..');
-  const html = fs.readFileSync(path.join(root, 'admin.html'), 'utf8');
+  const html = fs.readFileSync(path.join(root, 'api/private-workspace/workspace.html'), 'utf8');
   assert.match(html, /<script[^>]+src="https:\/\/cdn\.jsdelivr\.net\/npm\/@supabase\/supabase-js@2\.\d+\.\d+"[^>]*defer/);
   assert.match(html, /<script[^>]+src="\/js\/admin\.js"[^>]*defer/);
   const scriptTags = [...html.matchAll(/<script\b[^>]*>/gi)].map(match => match[0]);
@@ -115,7 +115,7 @@ test('admin HTML, JavaScript, and stylesheets remain connected without inline co
   assert.doesNotMatch(html, /\sstyle=/i, 'admin must not use inline style attributes');
 
   const linkedAssets = [...html.matchAll(/(?:href|src)="(\/[^"]+\.(?:css|js))"/gi)].map(match => match[1]);
-  assert.ok(linkedAssets.includes('/js/admin.js'), 'admin controller must be linked from HTML');
+  assert.ok(linkedAssets.includes('/js/admin.js'), 'admin controller must be linked from HTML');\n  assert.ok(html.includes('id="humanQuestion"'), 'admin must include first-party human verification');\n  assert.ok(html.includes('id="tab-security"'), 'admin must include device security panel');
   assert.ok(linkedAssets.includes('/css/admin.css'), 'admin stylesheet must be linked from HTML');
   for (const asset of linkedAssets) {
     assert.ok(fs.existsSync(path.join(root, asset.slice(1))), 'missing HTML dependency: ' + asset);
@@ -228,12 +228,12 @@ test('Vercel configuration serves the personal website and preserves private adm
   const hsts = (global?.headers || []).find(item => item.key.toLowerCase() === 'strict-transport-security');
   assert.ok(hsts, 'HSTS should be configured globally');
 
-  for (const route of ['/admin', '/admin.html']) {
+  for (const route of ['/api/private-workspace/(.*)']) {
     const rule = headers.find(item => item.source === route);
     const map = Object.fromEntries((rule?.headers || []).map(item => [item.key.toLowerCase(), item.value]));
     assert.match(map['cache-control'] || '', /no-store/);
     assert.match(map['x-robots-tag'] || '', /noindex/);
-    assert.ok(map['content-security-policy'], 'admin route must have a CSP');
+    assert.ok(map['x-robots-tag'] && /noindex/.test(map['x-robots-tag']), 'private admin route must be non-indexable');
     const scriptSrc = map['content-security-policy'].split('script-src ')[1]?.split(';')[0] || '';
     const styleSrc = map['content-security-policy'].split('style-src ')[1]?.split(';')[0] || '';
     assert.doesNotMatch(scriptSrc, /unsafe-inline/);
