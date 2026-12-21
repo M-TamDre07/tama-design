@@ -153,7 +153,7 @@ async function verifyOtp(req, res, actor, body) {
   }
 
   const device = describeDevice(req, actor.secret);
-  await rest('admin_otp_sessions', { method: 'PATCH', query: { user_id: 'eq.' + actor.id, auth_session_hash: 'eq.' + actor.sessionHash, revoked_at: 'is.null' }, body: device, prefer: 'return=minimal' });
+  await rest('admin_otp_sessions', { method: 'PATCH', query: { user_id: 'eq.' + actor.id, auth_session_hash: 'eq.' + actor.sessionHash, revoked_at: 'is.null' }, body: device, prefer: 'return=minimal' }).catch(() => null);
   const expiresAt = new Date(Date.now() + 12 * 60 * 60 * 1000).toISOString();
   return sendJson(res, 200, {
     status: 'ok',
