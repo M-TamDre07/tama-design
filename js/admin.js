@@ -181,10 +181,13 @@ function loadDashboard(){
   var system=d.systemStatus||{};
   $('#systemStatus').textContent='Database: '+(system.database==='connected'?'terhubung':'belum terverifikasi')+' · Telegram: '+(system.telegramConfigured?'variabel tersedia':'belum dikonfigurasi')+' · Error server terbaru: '+currentErrorLogs.length+'.';
   renderOrders();renderCustomers();renderSchedule();renderAudit();renderWebsiteMessages();renderNotifications();renderErrors();renderStudioServices();renderStudioReviews();renderSiteContent();renderPortfolio();renderMediaAssets();renderAchievements();renderNews();renderFaq();renderPaymentMethods();renderBilling();
-  showStatus($('#dashboardStatus'),'Data berhasil dimuat. '+new Date().toLocaleTimeString('id-ID'), 'ok');\n  loadDeviceSessions().catch(function(err){showStatus($('#securityStatus'),err.message,'error');});
+  showStatus($('#dashboardStatus'),'Data berhasil dimuat. '+new Date().toLocaleTimeString('id-ID'), 'ok');
+  loadDeviceSessions().catch(function(err){showStatus($('#securityStatus'),err.message,'error');});
  });
 }
-function showDashboard(){ $('#authView').classList.add('hidden');$('#dashboardView').classList.remove('hidden');loadDashboard().catch(function(err){showStatus($('#dashboardStatus'),err.message,'error');});}\nfunction loadHumanChallenge(){humanProof='';$('#humanAnswer').value='';return fetch('/api/admin-human',{headers:{Accept:'application/json'},cache:'no-store'}).then(function(r){return r.json().then(function(d){if(!r.ok||d.status!=='ok')throw new Error(d.message||'Verifikasi tidak tersedia.');humanChallengeToken=d.challengeToken;$('#humanQuestion').textContent=d.question;});});}\nfunction loadDeviceSessions(){showStatus($('#securityStatus'),'Memuat sesi perangkat…');return apiAdmin('security-sessions').then(function(d){currentDeviceSessions=d.sessions||[];renderDeviceSessions();showStatus($('#securityStatus'),'Data sesi perangkat diperbarui.','ok');});}\nfunction renderDeviceSessions(){var body=$('#deviceSessionsBody');if(!body)return;body.innerHTML=currentDeviceSessions.map(function(s){var revoked=!!s.revokedAt;return '<tr data-device-session="'+escapeHtml(s.id)+'"><td>'+escapeHtml(s.deviceLabel)+'<small>'+escapeHtml(s.operatingSystem)+'</small></td><td>'+escapeHtml(s.browser)+'</td><td><code>'+escapeHtml(s.ipHash||'—')+'</code></td><td>'+escapeHtml(fmtDate(s.lastSeenAt||s.createdAt))+'</td><td>'+(revoked?'Dicabut':'Aktif')+'</td><td>'+(revoked?'—':'<button class="btn revoke-device-session" type="button">Cabut sesi</button>')+'</td></tr>';}).join('')||'<tr><td colspan="6">Belum ada catatan sesi perangkat. Login berikutnya akan tercatat.</td></tr>';}
+function showDashboard(){ $('#authView').classList.add('hidden');$('#dashboardView').classList.remove('hidden');loadDashboard().catch(function(err){showStatus($('#dashboardStatus'),err.message,'error');});}\nfunction loadHumanChallenge(){humanProof='';$('#humanAnswer').value='';return fetch('/api/admin-human',{headers:{Accept:'application/json'},cache:'no-store'}).then(function(r){return r.json().then(function(d){if(!r.ok||d.status!=='ok')throw new Error(d.message||'Verifikasi tidak tersedia.');humanChallengeToken=d.challengeToken;$('#humanQuestion').textContent=d.question;});});}
+function loadDeviceSessions(){showStatus($('#securityStatus'),'Memuat sesi perangkat…');return apiAdmin('security-sessions').then(function(d){currentDeviceSessions=d.sessions||[];renderDeviceSessions();showStatus($('#securityStatus'),d.schemaReady===false?'Skema pencatatan perangkat belum diterapkan ke Supabase.':'Data sesi perangkat diperbarui.',d.schemaReady===false?'':'ok');});}
+function renderDeviceSessions(){var body=$('#deviceSessionsBody');if(!body)return;body.innerHTML=currentDeviceSessions.map(function(s){var revoked=!!s.revokedAt;return '<tr data-device-session="'+escapeHtml(s.id)+'"><td>'+escapeHtml(s.deviceLabel)+'<small>'+escapeHtml(s.operatingSystem)+'</small></td><td>'+escapeHtml(s.browser)+'</td><td><code>'+escapeHtml(s.ipHash||'—')+'</code></td><td>'+escapeHtml(fmtDate(s.lastSeenAt||s.createdAt))+'</td><td>'+(revoked?'Dicabut':'Aktif')+'</td><td>'+(revoked?'—':'<button class="btn revoke-device-session" type="button">Cabut sesi</button>')+'</td></tr>';}).join('')||'<tr><td colspan="6">Belum ada catatan sesi perangkat. Login berikutnya akan tercatat.</td></tr>';}
 function adminOtpRequest(action,payload){
  return client.auth.getSession().then(function(r){
   var token=r.data&&r.data.session&&r.data.session.access_token;
@@ -207,11 +210,23 @@ function requestTelegramOtp(){
 }
 $('#loginForm').addEventListener('submit',function(e){
  e.preventDefault();if(!client){showAuth('Konfigurasi Supabase belum siap.','error');return;}
- var button=$('#loginBtn');button.disabled=true;showAuth('Memeriksa akun admin…');
- client.auth.signInWithPassword({email:$('#email').value.trim(),password:$('#password').value}).then(function(r){
-  if(r.error)throw r.error;
-  return requestTelegramOtp();
- }).catch(function(err){showAuth(err.message||'Login gagal.','error');}).finally(function(){button.disabled=false;});
+ if($('#humanTrap').value){showAuth('Permintaan tidak dapat diproses.','error');return;}
+ var button=$('#loginBtn');button.disabled=true;showAuth('Memeriksa verifikasi…');
+ fetch('/api/admin-human',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({challengeToken:humanChallengeToken,answer:$('#humanAnswer').value})})
+ .then(function(r){return r.json().then(function(d){if(!r.ok||d.status!=='ok')throw new Error(d.message||'Verifikasi gagal.');humanProof=d.proof;return d;});})
+ .then(function(){showAuth('Memeriksa akun admin…');return client.auth.signInWithPassword({email:$('#email').value.trim(),password:$('#password').value});})
+ .then(function(r){if(r.error)throw r.error;return requestTelegramOtp();})
+ .catch(function(err){showAuth(err.message||'Login gagal.','error');loadHumanChallenge().catch(function(){});})
+ .finally(function(){button.disabled=false;});
+});
+$('#refreshHumanBtn').addEventListener('click',function(){loadHumanChallenge().catch(function(err){showAuth(err.message,'error');});});
+$('#refreshSecurityBtn').addEventListener('click',function(){loadDeviceSessions().catch(function(err){showStatus($('#securityStatus'),err.message,'error');});});
+$('#deviceSessionsBody').addEventListener('click',function(e){
+ var button=e.target.closest('.revoke-device-session');if(!button)return;
+ var row=button.closest('tr[data-device-session]');if(!row||!window.confirm('Cabut sesi login perangkat ini? Perangkat tersebut akan diminta login ulang.'))return;
+ button.disabled=true;
+ apiAdmin('',{action:'revoke-device-session',sessionId:row.dataset.deviceSession}).then(function(){return loadDeviceSessions();})
+ .catch(function(err){showStatus($('#securityStatus'),err.message,'error');}).finally(function(){button.disabled=false;});
 });
 $('#verifyMfaBtn').addEventListener('click',function(){
  var code=$('#mfaCode').value.replace(/\s+/g,'');
