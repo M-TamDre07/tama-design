@@ -1,10 +1,14 @@
 'use strict';
 const fs = require('node:fs');
 const path = require('node:path');
+const { timingSafeEqual } = require('node:crypto');
 module.exports = function privateWorkspaceHandler(req, res) {
   const supplied = String(req.query && req.query.key || '');
   const expected = String(process.env.ADMIN_ROUTE_KEY || '');
-  if (!expected || supplied.length !== expected.length || supplied !== expected) {
+  const suppliedBytes = Buffer.from(supplied);
+  const expectedBytes = Buffer.from(expected);
+  const routeAuthorized = !!expected && suppliedBytes.length === expectedBytes.length && timingSafeEqual(suppliedBytes, expectedBytes);
+  if (!routeAuthorized) {
     res.statusCode = 404;
     res.setHeader('Cache-Control', 'no-store, max-age=0');
     res.setHeader('X-Robots-Tag', 'noindex, nofollow, noarchive');
