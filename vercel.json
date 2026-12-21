@@ -138,6 +138,27 @@
           "value": "no-referrer"
         }
       ]
+    },
+    {
+      "source": "/api/private-workspace/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-store, max-age=0"
+        },
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow, noarchive"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "no-referrer"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "DENY"
+        }
+      ]
     }
   ],
   "rewrites": [
@@ -232,6 +253,16 @@
   ],
   "redirects": [
     {
+      "source": "/admin",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/admin.html",
+      "destination": "/",
+      "permanent": false
+    },
+    {
       "source": "/docs/(.*)",
       "destination": "/",
       "permanent": false
@@ -316,5 +347,10 @@
       "destination": "/",
       "permanent": true
     }
-  ]
+  ],
+  "functions": {
+    "api/private-workspace/[key].js": {
+      "includeFiles": "api/private-workspace/workspace.html"
+    }
+  }
 }
