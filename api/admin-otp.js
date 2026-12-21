@@ -108,7 +108,7 @@ async function requestOtp(req, res, actor, humanProof) {
     }
   });
   const delivery = await sendTelegramMessage(
-    '🔐 OTP Admin — Tama Andrea Studio\n\n' +
+    '🔐 OTP Admin — Tama Andrea\n\n' +
     'Kode: ' + code + '\n' +
     'Akun: ' + actor.email + '\n' +
     'Berlaku: 5 menit\n' +
