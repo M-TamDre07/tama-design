@@ -112,7 +112,7 @@ class PageAudit(HTMLParser):
             if path == "/":
                 target = ROOT / "index.html"
             elif path.rstrip("/") == "/admin":
-                target = ROOT / "admin.html"
+                target = ROOT / "api/private-workspace/workspace.html"
             else:
                 suffix = Path(path).suffix.lower()
                 if suffix not in STATIC_SUFFIXES or path.startswith("/api/"):
