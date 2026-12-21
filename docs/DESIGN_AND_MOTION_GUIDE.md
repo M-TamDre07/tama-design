@@ -1,25 +1,32 @@
 # Design & Motion Guide
 
-## Visual direction: Neo-brutalist editorial
+## Visual direction: Oceanic Digital Identity × Neo-brutalist editorial
 
-The visual system aims for high contrast, strong geometry, and a practical editorial layout—not a generic cyberpunk theme.
+The original logo's bright blue is the brand anchor. The visual system combines that ocean blue with deep ocean, deep ink, teal, coral, golden yellow, and lavender in a deliberate editorial layout—not a generic cyberpunk theme.
 
 ### Core tokens
 
 | Token | Value | Usage |
 |---|---|---|
-| Paper | `#F4F0E7` | Main page background |
-| Ink | `#151515` | Text, border, hard shadow |
-| Cobalt | `#3157FF` | Primary links, actions, emphasis |
-| Yellow | `#F8DF4E` | Secondary highlights and buttons |
-| Mint | `#B8F0D1` | Status and small accent surfaces |
-| Paper white | `#FFFDF7` | Cards and content panels |
+| Logo Ocean Blue | `#1CA4EA` | Logo-derived accents and visual recognition |
+| Deep Ocean | `#075E96` | Primary actions and readable blue text |
+| Sea Mist | `#D8F0FF` | Hover surfaces and soft blue panels |
+| Mist Paper | `#F3F8FC` | Main page background |
+| Cloud White | `#FFFFFF` | Cards and content panels |
+| Deep Ink | `#142D40` | Text, borders, and hard shadows |
+| Teal Current | `#48C7B4` | Supporting accent |
+| Coral Reef | `#F27C70` | Small expressive accent |
+| Sun Gold | `#F2CC65` | Highlights and selected tabs |
+| Soft Lavender | `#B8B8EE` | Secondary visual variation |
 
-- Borders are usually 2px solid ink.
+- Keep the original logo colour. Use Deep Ocean rather than bright logo blue for small interactive text.
+- Use one dominant accent per component; avoid combining all accent colours in one card.
+- Borders are usually 2px solid Deep Ink.
 - Shadows are offset hard shadows rather than blurred elevation.
 - Use a consistent grid, editorial spacing, and strong typography.
 - Avoid excessive gradients, glassmorphism, neon glows, or decorative 3D effects.
-- Use the same brand mark, colors, and typographic scale across the public site and admin.
+- Use the same logo, color roles, and typographic scale across the public site and admin.
+- See `docs/BRAND_GUIDELINES.md` for complete brand, voice, and usage guidance.
 
 ### Typography
 
