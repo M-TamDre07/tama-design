@@ -67,7 +67,7 @@ button { font: inherit; }
 .signal-card strong { font-size: 20px; line-height: .98; letter-spacing: -.055em; }
 .signal-number { font: 10px var(--mono); }
 .signal-symbol { position: absolute; right: 14px; bottom: 12px; font-size: 28px; font-weight: 700; }
-.signal-card-blue { top: 92px; left: 28px; background: var(--blue-deep); color: white; transform: rotate(-4deg); }
+.signal-card-blue { top: 92px; left: 28px; background: var(--blue); color: var(--ink); transform: rotate(-4deg); }
 .signal-card-yellow .signal-symbol { color: #b35b45; }
 .signal-card-white .signal-symbol { color: var(--teal); }
 .signal-card-yellow { top: 218px; right: 25px; background: var(--yellow); transform: rotate(4deg); }
