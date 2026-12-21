@@ -17,7 +17,7 @@
 <section id="authView" class="card auth">
   <span class="eyebrow">Private administration</span><h1 class="title">TA Admin.</h1>
   <p class="muted">Masuk ke ruang pengelolaan personal website. Setelah password benar, kode OTP sekali pakai akan dikirim ke grup Telegram privat admin.</p>
-  <form id="loginForm">
+  <form id="loginForm">\n    <div class="field human-check"><label for="humanAnswer">Verifikasi sederhana</label><p id="humanQuestion" class="muted">Memuat tantangan…</p><div class="row-actions"><input id="humanAnswer" inputmode="numeric" autocomplete="off" required aria-describedby="humanHelp" placeholder="Jawaban"><button class="btn" id="refreshHumanBtn" type="button">Ganti soal</button></div><small id="humanHelp" class="muted">Pemeriksaan mandiri untuk mengurangi percobaan otomatis.</small></div>\n    <input id="humanTrap" name="website" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" class="hidden">
     <div class="field"><label for="email">Email admin</label><input id="email" type="email" autocomplete="username" required></div>
     <div class="field"><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required></div>
     <button class="btn primary" id="loginBtn" type="submit" data-icon="log-in">Masuk</button>
