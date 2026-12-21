@@ -115,7 +115,9 @@ test('admin HTML, JavaScript, and stylesheets remain connected without inline co
   assert.doesNotMatch(html, /\sstyle=/i, 'admin must not use inline style attributes');
 
   const linkedAssets = [...html.matchAll(/(?:href|src)="(\/[^"]+\.(?:css|js))"/gi)].map(match => match[1]);
-  assert.ok(linkedAssets.includes('/js/admin.js'), 'admin controller must be linked from HTML');\n  assert.ok(html.includes('id="humanQuestion"'), 'admin must include first-party human verification');\n  assert.ok(html.includes('id="tab-security"'), 'admin must include device security panel');
+  assert.ok(linkedAssets.includes('/js/admin.js'), 'admin controller must be linked from HTML');
+  assert.ok(html.includes('id="humanQuestion"'), 'admin must include first-party human verification');
+  assert.ok(html.includes('id="tab-security"'), 'admin must include device security panel');
   assert.ok(linkedAssets.includes('/css/admin.css'), 'admin stylesheet must be linked from HTML');
   for (const asset of linkedAssets) {
     assert.ok(fs.existsSync(path.join(root, asset.slice(1))), 'missing HTML dependency: ' + asset);
