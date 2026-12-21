@@ -166,7 +166,7 @@ jobs:
           if not global_rule or not any(h.get('key', '').lower() == 'strict-transport-security' for h in global_rule.get('headers', [])):
               print('Missing global HSTS header.')
               sys.exit(1)
-          for route in ('/admin', '/admin.html'):
+          for route in ('/api/private-workspace/(.*)',):
               rule = next((x for x in config.get('headers', []) if x.get('source') == route), None)
               values = {h.get('key', '').lower(): h.get('value', '') for h in (rule or {}).get('headers', [])}
               policy = values.get('content-security-policy', '')
@@ -175,7 +175,7 @@ jobs:
               if values.get('cache-control', '').find('no-store') < 0 or 'noindex' not in values.get('x-robots-tag', '') or not policy or "'unsafe-inline'" in script_policy or "'unsafe-inline'" in style_policy:
                   print(f'Admin security headers incomplete for {route}.')
                   sys.exit(1)
-          html = (root / 'admin.html').read_text(encoding='utf-8')
+          html = (root / 'api/private-workspace/workspace.html').read_text(encoding='utf-8')
           admin_css = (root / 'css/admin.css').read_text(encoding='utf-8')
           admin_js = (root / 'js/admin.js').read_text(encoding='utf-8')
           admin_api = (root / 'api/admin.js').read_text(encoding='utf-8')
@@ -191,19 +191,19 @@ jobs:
           if re.search(r'<style\b|\sstyle=', html, re.I):
               print('Admin page must use external CSS without inline styles.')
               sys.exit(1)
-          for marker in ('data-tab="messages"', 'data-tab="notifications"', 'data-tab="portfolio"', 'data-tab="faq"', 'data-tab="payments"', 'data-tab="billing"', 'id="websiteMessagesBody"', 'id="notificationsBody"', 'id="transactionForm"', 'id="portfolioForm"', 'id="faqForm"', 'id="paymentForm"'):
+          for marker in ('data-tab="messages"', 'data-tab="notifications"', 'data-tab="portfolio"', 'data-tab="faq"', 'data-tab="payments"', 'data-tab="billing"', 'id="websiteMessagesBody"', 'id="notificationsBody"', 'id="transactionForm"', 'id="portfolioForm"', 'id="faqForm"', 'id="paymentForm"', 'id="humanQuestion"', 'id="tab-security"'):
               if marker not in html:
                   print(f'Missing admin dashboard UI marker: {marker}')
                   sys.exit(1)
-          for marker in ("'website_messages'", "'notifications'", "updateWebsiteMessage", "websiteMessages:", "notifications:", "ADMIN_OTP_REQUIRED", "admin_is_session_authorized", "'studio_portfolio'", "'studio_faq'", "'studio_payment_methods'", "recordTransaction", "savePortfolioItem", "saveFaqItem", "addOrderNote"):
+          for marker in ("'website_messages'", "'notifications'", "updateWebsiteMessage", "websiteMessages:", "notifications:", "ADMIN_OTP_REQUIRED", "admin_is_session_authorized", "'studio_portfolio'", "'studio_faq'", "'studio_payment_methods'", "recordTransaction", "savePortfolioItem", "saveFaqItem", "addOrderNote", "revoke-device-session", "security-sessions"):
               if marker not in admin_api:
                   print(f'Missing admin endpoint coverage marker: {marker}')
                   sys.exit(1)
-          for marker in ('renderWebsiteMessages', 'renderNotifications', 'renderErrors', 'renderPortfolio', 'renderFaq', 'renderBilling', 'retryNotification', 'addOrderNote', 'escapeHtml(m.message)'):
+          for marker in ('renderWebsiteMessages', 'renderNotifications', 'renderErrors', 'renderPortfolio', 'renderFaq', 'renderBilling', 'retryNotification', 'addOrderNote', 'escapeHtml(m.message)', 'renderDeviceSessions', 'loadHumanChallenge'):
               if marker not in admin_js:
                   print(f'Missing admin controller safety/operations marker: {marker}')
                   sys.exit(1)
-          for marker in ('admin_store_otp_challenge', 'admin_consume_otp_challenge', 'createHmac', 'randomInt'):
+          for marker in ('admin_store_otp_challenge', 'admin_consume_otp_challenge', 'createHmac', 'randomInt', 'verifyHumanProof'):
               if marker not in otp_api:
                   print(f'Missing atomic Telegram OTP security marker: {marker}')
                   sys.exit(1)
@@ -228,7 +228,7 @@ jobs:
           if 'sendTelegramMessage(msg)' not in public_api or 'payload.ok !== true' not in telegram_helper:
               print('Order notifications must use the shared Telegram helper and verify Bot API ok status.')
               sys.exit(1)
-          if "url.pathname==='/admin.html'" not in service_worker or "url.pathname.startsWith('/api/')" not in service_worker:
+          if "url.pathname.startsWith('/api/')" not in service_worker:
               print('Service worker must bypass admin documents and API routes.')
               sys.exit(1)
           print('Admin security and operational dashboard checks passed.')
@@ -237,7 +237,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          active=(admin.html js/site.js js/backend-bridge.js js/order-integration.js api)
+          active=(api/private-workspace/workspace.html js/site.js js/backend-bridge.js js/order-integration.js api)
           if grep -RInE --include='*.html' --include='*.js' 'script\.google\.com/macros|google\.script\.run|SpreadsheetApp|HtmlService\.createHtmlOutput' "${active[@]}"; then
             echo 'Legacy Google Apps Script runtime reference found.'
             exit 1
@@ -252,7 +252,7 @@ jobs:
             echo 'Potential credential material detected in repository.'
             exit 1
           fi
-          if grep -RInE --include='*.html' --include='*.js' 'console\.log\([^)]*(password|token|secret|customer)' api js admin.html; then
+          if grep -RInE --include='*.html' --include='*.js' 'console\.log\([^)]*(password|token|secret|customer)' api js api/private-workspace/workspace.html; then
             echo 'Potential sensitive debug output detected.'
             exit 1
           fi
