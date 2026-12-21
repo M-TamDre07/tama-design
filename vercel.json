@@ -171,10 +171,6 @@
       "destination": "/api/news-sitemap"
     },
     {
-      "source": "/admin",
-      "destination": "/admin.html"
-    },
-    {
       "source": "/style.css",
       "destination": "/css/style.css"
     },
