@@ -30,3 +30,8 @@ nav.tabs .tab-group:not([aria-label="Konten studio"]){display:none!important}
 .table-wrap{border:1.5px solid var(--ta-ink)!important;border-radius:0!important}
 table th{background:var(--ta-ink)!important;color:#fff!important}
 @media(max-width:680px){.brand{align-items:center!important}.brand .btn{font-size:11px!important;padding:8px!important}.tabs{overflow-x:auto!important;flex-wrap:nowrap!important}.tab-group-items{flex-wrap:nowrap!important}.tab{white-space:nowrap!important}}
+
+/* Private admin security panel */
+.human-check{padding:14px;border:2px solid var(--ink);background:var(--paper);box-shadow:4px 4px 0 var(--ink)}
+#humanQuestion{font-weight:700;font-size:1.1rem;color:var(--ink)}
+#deviceSessionsBody code{font-size:.78rem;overflow-wrap:anywhere}
