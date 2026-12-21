@@ -206,7 +206,8 @@ test('operations dashboard exposes inbox, Telegram delivery, error log, and retr
   for (const marker of ['admin_store_otp_challenge', 'admin_consume_otp_challenge', 'createHmac', 'randomInt']) {
     assert.ok(otpApi.includes(marker), 'missing atomic Telegram OTP security marker: ' + marker);
   }
-  const otpVerification = otpApi.slice(otpApi.indexOf('async function verifyOtp'), otpApi.indexOf('module.exports'));\n  assert.ok(!otpVerification.includes('timingSafeEqual'), 'OTP verification must use the atomic database verifier, not a separate read/compare/write sequence.');
+  const otpVerification = otpApi.slice(otpApi.indexOf('async function verifyOtp'), otpApi.indexOf('module.exports'));
+  assert.ok(!otpVerification.includes('timingSafeEqual'), 'OTP verification must use the atomic database verifier, not a separate read/compare/write sequence.');
   for (const marker of ['updateWebsiteMessage', 'retryNotification', 'testTelegram', 'error_logs', 'systemStatus', 'ADMIN_OTP_REQUIRED', 'admin_is_session_authorized']) {
     assert.ok(api.includes(marker), 'missing API operations marker: ' + marker);
   }
