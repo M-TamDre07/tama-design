@@ -841,7 +841,8 @@ module.exports = async function adminHandler(req, res) {
     if (req.method === 'GET') {
       const getAction = clean(req.query && req.query.action, 50);
       if (getAction === 'security-sessions') {
-        let sessions;\n        try { sessions = await rest('admin_otp_sessions', { query: { select: 'id,device_label,browser,operating_system,ip_hash,created_at,last_seen_at,expires_at,revoked_at', user_id: 'eq.' + actor.id, order: 'created_at.desc', limit: '25' } }); } catch (error) { if (/column|schema cache|PGRST204/i.test(String(error.message || error))) return sendJson(res, 200, { status: 'ok', schemaReady: false, sessions: [] }); throw error; }
+        let sessions;
+        try { sessions = await rest('admin_otp_sessions', { query: { select: 'id,device_label,browser,operating_system,ip_hash,created_at,last_seen_at,expires_at,revoked_at', user_id: 'eq.' + actor.id, order: 'created_at.desc', limit: '25' } }); } catch (error) { if (/column|schema cache|PGRST204/i.test(String(error.message || error))) return sendJson(res, 200, { status: 'ok', schemaReady: false, sessions: [] }); throw error; }
         return sendJson(res, 200, { status: 'ok', schemaReady: true, sessions: (sessions || []).map(item => ({ id: item.id, deviceLabel: item.device_label || 'Perangkat tidak dikenali', browser: item.browser || 'Unknown', operatingSystem: item.operating_system || 'Unknown', ipHash: item.ip_hash ? item.ip_hash.slice(0, 12) : '', createdAt: item.created_at, lastSeenAt: item.last_seen_at, expiresAt: item.expires_at, revokedAt: item.revoked_at })) });
       }
       if (getAction !== 'dashboard') {
