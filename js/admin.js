@@ -1,6 +1,6 @@
 (function(){
 'use strict';
-var client=null, challengeId='', currentOrders=[], currentCustomers=[], currentSchedule=[], currentAudit=[], currentMessages=[], currentNotifications=[], currentErrorLogs=[], currentStudioServices=[], currentStudioReviews=[], currentSiteConfig={}, currentTransactions=[], currentReceipts=[], currentServiceNotes=[], currentOrderEvents=[], currentPortfolio=[], currentFaq=[], currentPaymentMethods=[], currentMediaAssets=[], currentAchievements=[], currentNews=[];
+var client=null, challengeId='', humanChallengeToken='', humanProof='', currentDeviceSessions=[], currentOrders=[], currentCustomers=[], currentSchedule=[], currentAudit=[], currentMessages=[], currentNotifications=[], currentErrorLogs=[], currentStudioServices=[], currentStudioReviews=[], currentSiteConfig={}, currentTransactions=[], currentReceipts=[], currentServiceNotes=[], currentOrderEvents=[], currentPortfolio=[], currentFaq=[], currentPaymentMethods=[], currentMediaAssets=[], currentAchievements=[], currentNews=[];
 var $=function(selector){return document.querySelector(selector);};
 function escapeHtml(value){return String(value==null?'':value).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function showStatus(element,message,type){element.textContent=message||'';element.className='status'+(type?' '+type:'');}
@@ -181,10 +181,10 @@ function loadDashboard(){
   var system=d.systemStatus||{};
   $('#systemStatus').textContent='Database: '+(system.database==='connected'?'terhubung':'belum terverifikasi')+' · Telegram: '+(system.telegramConfigured?'variabel tersedia':'belum dikonfigurasi')+' · Error server terbaru: '+currentErrorLogs.length+'.';
   renderOrders();renderCustomers();renderSchedule();renderAudit();renderWebsiteMessages();renderNotifications();renderErrors();renderStudioServices();renderStudioReviews();renderSiteContent();renderPortfolio();renderMediaAssets();renderAchievements();renderNews();renderFaq();renderPaymentMethods();renderBilling();
-  showStatus($('#dashboardStatus'),'Data berhasil dimuat. '+new Date().toLocaleTimeString('id-ID'), 'ok');
+  showStatus($('#dashboardStatus'),'Data berhasil dimuat. '+new Date().toLocaleTimeString('id-ID'), 'ok');\n  loadDeviceSessions().catch(function(err){showStatus($('#securityStatus'),err.message,'error');});
  });
 }
-function showDashboard(){ $('#authView').classList.add('hidden');$('#dashboardView').classList.remove('hidden');loadDashboard().catch(function(err){showStatus($('#dashboardStatus'),err.message,'error');});}
+function showDashboard(){ $('#authView').classList.add('hidden');$('#dashboardView').classList.remove('hidden');loadDashboard().catch(function(err){showStatus($('#dashboardStatus'),err.message,'error');});}\nfunction loadHumanChallenge(){humanProof='';$('#humanAnswer').value='';return fetch('/api/admin-human',{headers:{Accept:'application/json'},cache:'no-store'}).then(function(r){return r.json().then(function(d){if(!r.ok||d.status!=='ok')throw new Error(d.message||'Verifikasi tidak tersedia.');humanChallengeToken=d.challengeToken;$('#humanQuestion').textContent=d.question;});});}\nfunction loadDeviceSessions(){showStatus($('#securityStatus'),'Memuat sesi perangkat…');return apiAdmin('security-sessions').then(function(d){currentDeviceSessions=d.sessions||[];renderDeviceSessions();showStatus($('#securityStatus'),'Data sesi perangkat diperbarui.','ok');});}\nfunction renderDeviceSessions(){var body=$('#deviceSessionsBody');if(!body)return;body.innerHTML=currentDeviceSessions.map(function(s){var revoked=!!s.revokedAt;return '<tr data-device-session="'+escapeHtml(s.id)+'"><td>'+escapeHtml(s.deviceLabel)+'<small>'+escapeHtml(s.operatingSystem)+'</small></td><td>'+escapeHtml(s.browser)+'</td><td><code>'+escapeHtml(s.ipHash||'—')+'</code></td><td>'+escapeHtml(fmtDate(s.lastSeenAt||s.createdAt))+'</td><td>'+(revoked?'Dicabut':'Aktif')+'</td><td>'+(revoked?'—':'<button class="btn revoke-device-session" type="button">Cabut sesi</button>')+'</td></tr>';}).join('')||'<tr><td colspan="6">Belum ada catatan sesi perangkat. Login berikutnya akan tercatat.</td></tr>';}
 function adminOtpRequest(action,payload){
  return client.auth.getSession().then(function(r){
   var token=r.data&&r.data.session&&r.data.session.access_token;
@@ -200,7 +200,7 @@ function requestTelegramOtp(){
  $('#mfaTitle').textContent='Verifikasi melalui Telegram';
  $('#mfaText').textContent='Kode enam digit telah diminta ke grup Telegram privat admin. Kode berlaku selama lima menit.';
  showAuth('Mengirim kode verifikasi ke grup Telegram…');
- return adminOtpRequest('request').then(function(result){
+ return adminOtpRequest('request',{humanProof:humanProof}).then(function(result){
   challengeId=result.challengeId;
   showAuth(result.message||'Kode OTP dikirim. Periksa grup Telegram admin.','ok');
  }).catch(function(err){showAuth(err.message||'Tidak dapat mengirim OTP Telegram.','error');throw err;});
@@ -300,7 +300,7 @@ $('#orderSort').addEventListener('change',renderOrders);
 $('#refreshBtn').addEventListener('click',function(){loadDashboard().catch(function(err){showStatus($('#dashboardStatus'),err.message,'error');});});
 document.querySelectorAll('[data-tab]').forEach(function(btn){btn.addEventListener('click',function(){
  document.querySelectorAll('[data-tab]').forEach(function(b){var active=b===btn;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active));});
- ['orders','customers','schedule','content','services','portfolio','media','achievements','news','faq','payments','billing','reviews','messages','notifications','errors','audit'].forEach(function(name){var panel=$('#tab-'+name);if(panel)panel.classList.toggle('hidden',name!==btn.dataset.tab);});
+ ['orders','customers','schedule','content','services','portfolio','media','achievements','news','faq','payments','billing','reviews','messages','notifications','errors','audit','security'].forEach(function(name){var panel=$('#tab-'+name);if(panel)panel.classList.toggle('hidden',name!==btn.dataset.tab);});
 });});
 $('#toggleCustomerForm').addEventListener('click',function(){$('#customerForm').classList.toggle('hidden');});
 $('#customersBody').addEventListener('click',function(e){var b=e.target.closest('.edit-customer');if(!b)return;var r=b.closest('tr[data-customer]'),c=currentCustomers.find(function(x){return x.id===r.dataset.customer;});if(!c)return;$('#customerId').value=c.id;$('#customerName').value=c.name||'';$('#customerEmail').value=c.email_normalized||'';$('#customerWhatsapp').value=c.whatsapp||'';$('#customerLocation').value=c.location||'';$('#customerNotes').value=c.notes||'';$('#customerSubmitBtn').textContent='Perbarui pelanggan';$('#customerForm').classList.remove('hidden');});
