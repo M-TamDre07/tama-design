@@ -193,7 +193,7 @@ test('operations dashboard exposes inbox, Telegram delivery, error log, and retr
   const fs = require('node:fs');
   const path = require('node:path');
   const root = path.join(__dirname, '..');
-  const html = fs.readFileSync(path.join(root, 'admin.html'), 'utf8');
+  const html = fs.readFileSync(path.join(root, 'api/private-workspace/workspace.html'), 'utf8');
   const js = fs.readFileSync(path.join(root, 'js/admin.js'), 'utf8');
   const api = fs.readFileSync(path.join(root, 'api/admin.js'), 'utf8');
   const otpApi = fs.readFileSync(path.join(root, 'api/admin-otp.js'), 'utf8');
