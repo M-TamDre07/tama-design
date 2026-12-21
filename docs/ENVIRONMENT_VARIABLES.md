@@ -49,3 +49,4 @@ Supabase Security Advisor masih menandai *Leaked Password Protection* sebagai no
 - Jangan memasukkan password, secret key, token bot, OTP, atau data pelanggan ke GitHub.
 - Jangan memberi akses browser langsung ke tabel operasional; RLS dan revoke grants harus dipertahankan.
 - Ubah environment variable melalui Vercel Settings, lalu redeploy.
+\n## Private admin workspace\n\n- `ADMIN_ROUTE_KEY` — required server-only Vercel secret for the private admin route. Set a long random value separately for Preview and Production. Never expose it in client-side code or commit its value. The old `/admin` and `/admin.html` paths redirect to the homepage.\n
