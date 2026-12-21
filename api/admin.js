@@ -68,7 +68,8 @@ async function authenticateAdmin(req) {
   return {
     id: user.id,
     email: user.email || '',
-    name: user.user_metadata && user.user_metadata.full_name || user.email || 'Admin'
+    name: user.user_metadata && user.user_metadata.full_name || user.email || 'Admin',
+    authSessionHash: sessionHash
   };
 }
 async function audit(actor, action, details, req) {
@@ -377,6 +378,14 @@ async function getDashboard(actor) {
 }
 async function handlePost(req, res, actor, body) {
   const action = clean(body.action, 50);
+  if (action === 'revoke-device-session') {
+    const id = clean(body.sessionId, 36);
+    if (!/^[0-9a-f-]{36}$/i.test(id)) { const error = new Error('ID sesi perangkat tidak valid.'); error.statusCode = 400; throw error; }
+    const rows = await rest('admin_otp_sessions', { method: 'PATCH', query: { id: 'eq.' + id, user_id: 'eq.' + actor.id, revoked_at: 'is.null' }, body: { revoked_at: new Date().toISOString() }, prefer: 'return=representation' });
+    if (!Array.isArray(rows) || !rows.length) { const error = new Error('Sesi perangkat tidak ditemukan atau sudah dicabut.'); error.statusCode = 404; throw error; }
+    await audit(actor, 'ADMIN_DEVICE_SESSION_REVOKED', { session_record_id: id }, req);
+    return sendJson(res, 200, { status: 'ok', message: 'Sesi perangkat berhasil dicabut.' });
+  }
   if (action === 'updateOrder') {
     const orderCode = clean(body.orderCode, 48).toUpperCase();
     const data = body.data && typeof body.data === 'object' ? body.data : {};
@@ -830,7 +839,12 @@ module.exports = async function adminHandler(req, res) {
     }
     const actor = await authenticateAdmin(req);
     if (req.method === 'GET') {
-      if (clean(req.query && req.query.action, 50) !== 'dashboard') {
+      const getAction = clean(req.query && req.query.action, 50);
+      if (getAction === 'security-sessions') {
+        const sessions = await rest('admin_otp_sessions', { query: { select: 'id,device_label,browser,operating_system,ip_hash,created_at,last_seen_at,expires_at,revoked_at', user_id: 'eq.' + actor.id, order: 'created_at.desc', limit: '25' } });
+        return sendJson(res, 200, { status: 'ok', sessions: (sessions || []).map(item => ({ id: item.id, deviceLabel: item.device_label || 'Perangkat tidak dikenali', browser: item.browser || 'Unknown', operatingSystem: item.operating_system || 'Unknown', ipHash: item.ip_hash ? item.ip_hash.slice(0, 12) : '', createdAt: item.created_at, lastSeenAt: item.last_seen_at, expiresAt: item.expires_at, revokedAt: item.revoked_at })) });
+      }
+      if (getAction !== 'dashboard') {
         return sendJson(res, 404, { status: 'error', message: 'Endpoint admin tidak ditemukan.' });
       }
       return sendJson(res, 200, await getDashboard(actor));
