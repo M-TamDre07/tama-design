@@ -39,7 +39,7 @@ button { font: inherit; }
 .brand-copy small { margin-top: 5px; font: 9px var(--mono); letter-spacing: .12em; color: var(--muted); }
 .site-nav { display: flex; align-items: center; gap: clamp(16px, 3vw, 34px); }
 .site-nav a { font-size: 13px; font-weight: 600; transition: color .18s ease, transform .18s ease; }
-.site-nav a:hover { color: var(--blue); transform: translateY(-2px); }
+.site-nav a:hover { color: var(--blue-deep); transform: translateY(-2px); }
 .site-nav .nav-connect { padding: 10px 14px; border: var(--border); background: var(--yellow); box-shadow: 3px 3px 0 var(--ink); }
 .site-nav .nav-connect span { margin-left: 8px; }
 .menu-toggle { display: none; width: 44px; height: 44px; border: var(--border); background: var(--yellow); box-shadow: 3px 3px 0 var(--ink); cursor: pointer; }
@@ -51,7 +51,7 @@ button { font: inherit; }
 .status-dot { width: 9px; height: 9px; border: 1px solid var(--ink); border-radius: 50%; background: var(--mint); box-shadow: 2px 2px 0 var(--ink); }
 .hero h1 { max-width: 760px; margin: 0; font-size: clamp(50px, 7.3vw, 92px); font-weight: 700; letter-spacing: -.085em; line-height: .99; }
 .hero h1 .hero-word { display: inline-block; padding-right: .17em; }
-.hero h1 .hero-word:nth-child(3n) { color: var(--blue); }
+.hero h1 .hero-word:nth-child(3n) { color: var(--blue-deep); }
 .hero-lede { max-width: 590px; margin: 30px 0 0; color: #3f3c37; font-size: clamp(16px, 1.55vw, 19px); line-height: 1.65; }
 .hero-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 16px; margin-top: 31px; }
 .button { display: inline-flex; align-items: center; gap: 14px; min-height: 48px; padding: 11px 17px; border: var(--border); font-size: 13px; font-weight: 700; transition: transform .18s ease, box-shadow .18s ease, background .18s ease; }
@@ -117,7 +117,7 @@ button { font: inherit; }
 .project-stack { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 17px; }
 .project-stack span { padding: 4px 7px; border: 1px solid var(--ink); background: var(--mint); font: 9px var(--mono); }
 .empty-state { grid-column: 1 / -1; display: grid; justify-items: start; gap: 8px; width: 100%; padding: 28px; border: 2px dashed #7b756b; background: rgba(255,253,247,.55); }
-.empty-mark { color: var(--blue); font: 11px var(--mono); }
+.empty-mark { color: var(--blue-deep); font: 11px var(--mono); }
 .empty-state strong { font-size: 18px; }
 .empty-state p { max-width: 440px; margin: 0; color: #625d54; font-size: 13px; }
 .experiments-section { background: #e7f1f7; margin: 0 calc((var(--wrap) - 100vw) / 2); padding-right: max(24px, calc((100vw - var(--wrap)) / 2)); padding-left: max(24px, calc((100vw - var(--wrap)) / 2)); }
