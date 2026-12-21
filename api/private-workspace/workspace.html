@@ -17,7 +17,9 @@
 <section id="authView" class="card auth">
   <span class="eyebrow">Private administration</span><h1 class="title">TA Admin.</h1>
   <p class="muted">Masuk ke ruang pengelolaan personal website. Setelah password benar, kode OTP sekali pakai akan dikirim ke grup Telegram privat admin.</p>
-  <form id="loginForm">\n    <div class="field human-check"><label for="humanAnswer">Verifikasi sederhana</label><p id="humanQuestion" class="muted">Memuat tantangan…</p><div class="row-actions"><input id="humanAnswer" inputmode="numeric" autocomplete="off" required aria-describedby="humanHelp" placeholder="Jawaban"><button class="btn" id="refreshHumanBtn" type="button">Ganti soal</button></div><small id="humanHelp" class="muted">Pemeriksaan mandiri untuk mengurangi percobaan otomatis.</small></div>\n    <input id="humanTrap" name="website" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" class="hidden">
+  <form id="loginForm">
+    <div class="field human-check"><label for="humanAnswer">Verifikasi sederhana</label><p id="humanQuestion" class="muted">Memuat tantangan…</p><div class="row-actions"><input id="humanAnswer" inputmode="numeric" autocomplete="off" required aria-describedby="humanHelp" placeholder="Jawaban"><button class="btn" id="refreshHumanBtn" type="button">Ganti soal</button></div><small id="humanHelp" class="muted">Pemeriksaan mandiri untuk mengurangi percobaan otomatis.</small></div>
+    <input id="humanTrap" name="website" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" class="hidden">
     <div class="field"><label for="email">Email admin</label><input id="email" type="email" autocomplete="username" required></div>
     <div class="field"><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required></div>
     <button class="btn primary" id="loginBtn" type="submit" data-icon="log-in">Masuk</button>
@@ -60,7 +62,8 @@
         <button type="button" class="tab" data-tab="messages" data-icon="inbox" aria-pressed="false" id="tabBtn-messages" aria-controls="tab-messages">Inbox website</button>
         <button type="button" class="tab" data-tab="notifications" data-icon="bell" aria-pressed="false" id="tabBtn-notifications" aria-controls="tab-notifications">Notifikasi</button>
         <button type="button" class="tab" data-tab="errors" data-icon="alert-circle" aria-pressed="false" id="tabBtn-errors" aria-controls="tab-errors">Log sistem</button>
-        <button type="button" class="tab" data-tab="audit" data-icon="shield-check" aria-pressed="false" id="tabBtn-audit" aria-controls="tab-audit">Audit admin</button>\n        <button type="button" class="tab" data-tab="security" data-icon="monitor-smartphone" aria-pressed="false" id="tabBtn-security" aria-controls="tab-security">Keamanan &amp; perangkat</button>
+        <button type="button" class="tab" data-tab="audit" data-icon="shield-check" aria-pressed="false" id="tabBtn-audit" aria-controls="tab-audit">Audit admin</button>
+        <button type="button" class="tab" data-tab="security" data-icon="monitor-smartphone" aria-pressed="false" id="tabBtn-security" aria-controls="tab-security">Keamanan &amp; perangkat</button>
       </div></section>
     </nav>
     <p id="dashboardStatus" class="status" role="status" aria-live="polite"></p>
@@ -154,6 +157,11 @@
   <section id="tab-audit" class="card hidden section-card" aria-labelledby="tabBtn-audit" tabindex="-1">
     <span class="eyebrow">Audit trail</span><h2>Aktivitas admin</h2><p class="muted">Catatan perubahan dibuat oleh API server; alamat IP tidak disimpan mentah, hanya hash untuk korelasi keamanan.</p>
     <div class="table-wrap"><table><thead><tr><th>Waktu</th><th>Akun</th><th>Aksi</th><th>Detail</th></tr></thead><tbody id="auditBody"></tbody></table></div>
+  </section>
+  <section id="tab-security" class="card hidden section-card" aria-labelledby="tabBtn-security" tabindex="-1">
+    <div class="section-head"><div><span class="eyebrow">Session security</span><h2>Perangkat yang pernah login</h2><p class="muted">Hanya kategori perangkat, browser, OS, waktu login, dan hash IP. Tidak mengambil lokasi presisi, nomor seri, atau fingerprint perangkat.</p></div><button class="btn" id="refreshSecurityBtn" type="button">Muat ulang</button></div>
+    <div class="table-wrap"><table><thead><tr><th>Perangkat</th><th>Browser</th><th>IP hash</th><th>Login terakhir</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="deviceSessionsBody"></tbody></table></div>
+    <small id="securityStatus" class="status" role="status" aria-live="polite"></small>
   </section>
 
   <section id="tab-portfolio" class="card hidden section-card" aria-labelledby="tabBtn-portfolio" tabindex="-1">
