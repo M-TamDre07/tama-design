@@ -61,7 +61,8 @@ All libraries are loaded as pinned browser dependencies in the current static fr
 7. Write a Note or article in Notes & Articles, then publish it. A cover image is optional.
 8. Check the homepage and article URL after publishing.
 
-Detailed steps: `docs/PERSONAL_TECH_ADMIN_GUIDE.md`.\nBrand and visual system: `docs/BRAND_GUIDELINES.md` and `docs/DESIGN_AND_MOTION_GUIDE.md`.
+Detailed steps: `docs/PERSONAL_TECH_ADMIN_GUIDE.md`.
+Brand and visual system: `docs/BRAND_GUIDELINES.md` and `docs/DESIGN_AND_MOTION_GUIDE.md`.
 
 ## Supabase setup and data model
 
