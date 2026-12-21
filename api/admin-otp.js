@@ -11,6 +11,35 @@ function decodeClaims(token) {
   try { return JSON.parse(Buffer.from(token.split('.')[1], 'base64url').toString('utf8')); }
   catch (_) { return {}; }
 }
+
+function describeDevice(req, secret) {
+  const ua = String(req.headers['user-agent'] || '').slice(0, 700);
+  const lower = ua.toLowerCase();
+  const browser = /edg\//.test(lower) ? 'Edge' : /opr\//.test(lower) ? 'Opera' : /firefox\//.test(lower) ? 'Firefox' : /crios\//.test(lower) ? 'Chrome iOS' : /chrome\//.test(lower) ? 'Chrome' : /safari\//.test(lower) ? 'Safari' : 'Unknown';
+  const operatingSystem = /iphone|ipad|ipod/.test(lower) ? 'iOS' : /android/.test(lower) ? 'Android' : /windows/.test(lower) ? 'Windows' : /mac os|macintosh/.test(lower) ? 'macOS' : /linux/.test(lower) ? 'Linux' : 'Unknown';
+  const type = /ipad|tablet/.test(lower) ? 'Tablet' : /mobile|iphone|android/.test(lower) ? 'Mobile' : 'Desktop';
+  const ip = String(req.headers['x-real-ip'] || req.headers['x-forwarded-for'] || 'unknown').split(',')[0].trim().slice(0, 100);
+  return {
+    device_label: type + ' · ' + operatingSystem,
+    browser,
+    operating_system: operatingSystem,
+    ip_hash: createHmac('sha256', secret).update(ip).digest('hex'),
+    last_seen_at: new Date().toISOString()
+  };
+}
+function verifyHumanProof(token, secret) {
+  const parts = String(token || '').split('.');
+  if (parts.length !== 2) return false;
+  const expected = createHmac('sha256', secret).update(parts[0]).digest();
+  let actual;
+  try { actual = Buffer.from(parts[1], 'hex'); } catch (_) { return false; }
+  if (expected.length !== actual.length || !require('node:crypto').timingSafeEqual(expected, actual)) return false;
+  try {
+    const payload = JSON.parse(Buffer.from(parts[0], 'base64url').toString('utf8'));
+    return payload.purpose === 'admin-human-proof' && Number(payload.exp) > Date.now();
+  } catch (_) { return false; }
+}
+
 function hashSessionId(sessionId) {
   return createHash('sha256').update(String(sessionId)).digest('hex');
 }
@@ -61,7 +90,8 @@ async function getAdminIdentity(req) {
     secret: cfg.secretKey
   };
 }
-async function requestOtp(req, res, actor) {
+async function requestOtp(req, res, actor, humanProof) {
+  if (!verifyHumanProof(humanProof, actor.secret)) fail('Verifikasi manusia diperlukan sebelum meminta OTP.', 403, 'HUMAN_VERIFICATION_REQUIRED');
   await enforceRateLimit(req, 'admin-telegram-otp-request', 3, 3600, actor.id);
   if (!isTelegramConfigured()) fail('Telegram belum dikonfigurasi pada server.', 503, 'TELEGRAM_NOT_CONFIGURED');
   const now = Date.now();
@@ -122,6 +152,8 @@ async function verifyOtp(req, res, actor, body) {
     fail('Kode OTP tidak valid, sudah digunakan, atau kedaluwarsa. Minta kode baru.', 400, 'OTP_INVALID_OR_EXPIRED');
   }
 
+  const device = describeDevice(req, actor.secret);
+  await rest('admin_otp_sessions', { method: 'PATCH', query: { user_id: 'eq.' + actor.id, auth_session_hash: 'eq.' + actor.sessionHash, revoked_at: 'is.null' }, body: device, prefer: 'return=minimal' });
   const expiresAt = new Date(Date.now() + 12 * 60 * 60 * 1000).toISOString();
   return sendJson(res, 200, {
     status: 'ok',
@@ -138,7 +170,7 @@ module.exports = async function adminOtpHandler(req, res) {
     const body = await parseRequestBody(req);
     const actor = await getAdminIdentity(req);
     const action = String(body.action || '').trim();
-    if (action === 'request') return await requestOtp(req, res, actor);
+    if (action === 'request') return await requestOtp(req, res, actor, body.humanProof);
     if (action === 'verify') return await verifyOtp(req, res, actor, body);
     fail('Action verifikasi tidak dikenal.', 400, 'UNKNOWN_ACTION');
   } catch (error) {
