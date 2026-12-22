@@ -1,27 +1,48 @@
-# Tama Andrea Studio — Commercial Use License
+# Proprietary Website and Source License
 
-Copyright (c) 2026 Tama Andrea / Tama Andrea Studio. All rights reserved.
+**Copyright (c) 2026 Tama Andrea. All rights reserved.**
 
-## 1. Permission
-You may view, deploy, run, and use this website for personal or commercial purposes only when the use is authorized by the copyright holder.
+This repository contains proprietary website source code and original creative work. It is **not an open-source project**. Public visibility on GitHub is provided for review and reference only; it does not grant a general right to reuse the project.
 
-## 2. Restrictions
-Without prior written permission, you may not:
-- redistribute the source code as a template or standalone product;
-- sell, sublicense, or publish the source code or substantial portions of it;
-- remove or alter copyright, attribution, or license notices;
-- represent the website, source code, or derivative work as an official product of another person or organization.
+## 1. Scope
 
-## 3. Derivative works
-Modifications for an authorized deployment are permitted, but the resulting work remains subject to this license unless the copyright holder grants different written terms.
+Unless a file or asset carries a separate notice, this license applies only to original material owned by Tama Andrea, including original source code, site-specific layouts, visual design, written copy, and original brand artwork contained in this repository.
+
+It does not claim ownership of third-party software, fonts, trademarks, logos, photographs, media, user submissions, customer content, or other material owned by someone else.
+
+## 2. Limited permission
+
+You may access and interact with the publicly hosted website through its normal public interface for ordinary personal browsing.
+
+An administrator may use the private workspace only when the copyright holder has explicitly authorized that account and access.
+
+These limited permissions do not grant a right to reuse the repository source code or creative assets in another website, product, service, or deployment.
+
+## 3. Reserved rights
+
+Without prior written permission from the copyright holder, you may not:
+
+- copy, reproduce, download for reuse, publish, redistribute, mirror, or republish the original source code or substantial portions of it;
+- fork, modify, adapt, translate, or create derivative versions of the original project for public or private reuse;
+- sell, sublicense, rent, package, or offer the source code, design system, or original assets as a template, theme, starter kit, or standalone product;
+- deploy, host, or operate a copy of the website or its proprietary components for another person or organization;
+- remove, obscure, or change copyright, attribution, or license notices; or
+- use the Tama Andrea name, logo, or visual identity in a way that suggests sponsorship, endorsement, or official affiliation.
+
+Commercial deployment, client delivery, redistribution, or other reuse requires a separate written authorization that clearly states the permitted scope.
 
 ## 4. Third-party materials
-This license covers only original materials owned by Tama Andrea Studio. Third-party fonts, libraries, icons, images, trademarks, APIs, and other assets remain subject to their own licenses and terms.
 
-## 5. No warranty
-The software is provided "as is", without warranty of any kind, to the extent permitted by applicable law.
+Third-party components and assets are **not** relicensed by this document. They remain subject to their respective upstream licenses and terms. Their known notices are listed in THIRD_PARTY_NOTICES.md.
 
-## 6. Commercial authorization
-A commercial-use license is a copyright permission. It does not determine whether the copyright holder has tax obligations. Tax treatment depends on actual income and applicable Indonesian tax rules.
+Content uploaded by a user, customer, or contributor remains subject to the rights of its respective owner. The presence of such content in the website or repository does not transfer ownership to Tama Andrea.
 
-For permissions outside this license, contact the copyright holder.
+## 5. No implied license
+
+No permission is granted by implication, estoppel, repository access, or the ability to view or download publicly exposed files, except for the limited permissions expressly stated above.
+
+## 6. Disclaimer
+
+The software and website are provided "as is", without warranty of any kind, to the maximum extent permitted by applicable law. The copyright holder is not responsible for damages arising from unauthorized reuse or use of the software.
+
+For permissions outside this license, contact the copyright holder through the official contact channels published on the website.
