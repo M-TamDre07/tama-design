@@ -51,7 +51,7 @@ test('admin route and environment examples do not expose stale or malformed acce
   const environment = read('.env.example');
   assert.match(readme, /\/admin/);
   assert.match(readme, /ADMIN_ROUTE_KEY/);
-  assert.doesNotMatch(environment, /\\\\n/);
+  assert.doesNotMatch(environment, /\\n/);
   assert.match(environment, /^ADMIN_ROUTE_KEY=/m);
-  assert.doesNotMatch(environment, /(?:^|\\s)(?:sb_secret_[A-Za-z0-9_-]{20,}|[0-9]{8,12}:[A-Za-z0-9_-]{25,})/m);
+  assert.doesNotMatch(environment, /(?:^|\s)(?:sb_secret_[A-Za-z0-9_-]{20,}|[0-9]{8,12}:[A-Za-z0-9_-]{25,})/m);
 });
