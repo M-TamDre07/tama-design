@@ -1,227 +1,94 @@
 <!doctype html>
-<html lang="id" data-theme="light">
+<html lang="id">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Tama Andrea Studio — Desain Grafis</title>
-<meta name="description" content="Tama Andrea Studio membantu kebutuhan desain grafis untuk personal, sekolah, komunitas, kreator, dan UMKM.">
-<link rel="canonical" href="https://tamaandrea.vercel.app/">
-<link rel="icon" href="/assets/images/brand/logo-tamaandreastudio.jpg">
-<link rel="stylesheet" href="/css/site.css">
-<link rel="stylesheet" href="/css/studio-experience.css">
-<link rel="stylesheet" href="/css/studio-maintenance.css">
-<link rel="stylesheet" href="/css/reference-ui.css">
-<meta property="og:type" content="website">
-<meta property="og:title" content="Tama Andrea Studio — Desain Grafis">
-<meta property="og:description" content="Desain visual yang jelas, rapi, dan sesuai kebutuhan.">
-<meta property="og:url" content="https://tamaandrea.vercel.app/">
-<meta property="og:image" content="https://tamaandrea.vercel.app/assets/images/brand/logo-tamaandreastudio.jpg">
-<meta property="og:locale" content="id_ID"><meta property="og:site_name" content="Tama Andrea Studio"><meta property="og:image:alt" content="Identitas visual Tama Andrea Studio">
-<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Tama Andrea Studio — Desain Grafis"><meta name="twitter:description" content="Studio desain grafis independen untuk personal, sekolah, komunitas, kreator, dan UMKM di Kalianda, Lampung Selatan."><meta name="twitter:image" content="https://tamaandrea.vercel.app/assets/images/brand/logo-tamaandreastudio.jpg">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Tama Andrea Studio","url":"https://tamaandrea.vercel.app/","logo":"https://tamaandrea.vercel.app/assets/images/brand/logo-tamaandreastudio.jpg","description":"Studio desain grafis independen untuk kebutuhan personal, sekolah, komunitas, kreator, dan UMKM.","areaServed":{"@type":"Place","name":"Kalianda, Lampung Selatan, Indonesia"},"knowsAbout":["Desain grafis","Komunikasi visual","Materi promosi","Konten media sosial"]}</script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1ca4ea">
+  <meta name="description" content="Tama Andrea — personal technology platform. Exploring computing, Linux, networking, digital technology, and AI.">
+  <meta name="author" content="Tama Andrea">
+  <meta name="robots" content="index,follow">
+  <link rel="canonical" href="https://tamaandrea.vercel.app/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Tama Andrea — Technology, Digital & Computing">
+  <meta property="og:description" content="Exploring the digital world, one idea at a time.">
+  <meta property="og:url" content="https://tamaandrea.vercel.app/">
+  <meta property="og:image" content="https://tamaandrea.vercel.app/assets/images/brand/logo-tamaandreastudio.jpg">
+  <meta property="og:image:alt" content="Logo Tama Andrea berwarna biru laut">
+  <meta name="twitter:card" content="summary">
+  <title>Tama Andrea — Technology, Digital & Computing</title>
+  <link rel="icon" type="image/jpeg" href="/assets/images/brand/logo-tamaandreastudio.jpg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/lenis@1.3.30/dist/lenis.css">
+  <link rel="stylesheet" href="/css/personal-tech.css">
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/ScrollTrigger.min.js" defer></script>
+  <script src="https://unpkg.com/lenis@1.3.30/dist/lenis.min.js" defer></script>
+  <script type="module" src="/js/personal-tech.js"></script>
 </head>
 <body>
-<a class="skip" href="#main">Lewati ke konten</a>
-<div class="studio-announcement" role="region" aria-label="Informasi studio">
-  <div class="container studio-announcement-inner">
-    <span><strong>TAMA ANDREA STUDIO</strong><span class="announcement-separator">·</span> Desain grafis independen</span>
-    <a href="/pesan.html">Mulai konsultasi <span aria-hidden="true">↗</span></a>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="site-shell" id="top">
+    <header class="site-header">
+      <a class="brand" href="#top" aria-label="Tama Andrea, beranda">
+        <img class="brand-logo" src="/assets/images/brand/logo-tamaandreastudio.jpg" alt="" width="48" height="48" fetchpriority="high">
+        <span class="brand-copy"><strong>Tama Andrea</strong><small>PERSONAL TECHNOLOGY</small></span>
+      </a>
+      <button class="menu-toggle" id="menuToggle" type="button" aria-expanded="false" aria-controls="siteNav" aria-label="Buka navigasi">
+        <span></span><span></span>
+      </button>
+      <nav class="site-nav" id="siteNav" aria-label="Navigasi utama">
+        <a href="#about">About</a><a href="#explore">Explore</a><a href="#notes">Notes</a><a href="#experiments">Experiments</a>
+        <a class="nav-connect" href="#connect">Let's connect <span aria-hidden="true">↗</span></a>
+      </nav>
+    </header>
+    <main id="main">
+      <section class="hero section-wrap" aria-labelledby="heroTitle">
+        <div class="hero-copy">
+          <div class="eyebrow"><span class="status-dot"></span><span id="heroEyebrow">PERSONAL TECHNOLOGY / INDONESIA</span></div>
+          <h1 id="heroTitle" data-word-reveal>Exploring the digital world, one idea at a time.</h1>
+          <p class="hero-lede" id="heroDescription">Hi, saya Tama Andrea. Saya mengeksplorasi komputer, Linux, jaringan, teknologi digital, dan AI—lalu mendokumentasikan hal yang saya pelajari, uji, dan temukan.</p>
+          <div class="hero-actions"><a class="button button-primary" href="#explore">Explore topics <span aria-hidden="true">↘</span></a><a class="button button-plain" href="#notes">Read my notes <span aria-hidden="true">↗</span></a></div>
+          <div class="hero-meta"><span>CURIOUS BY NATURE</span><span>BUILDING KNOWLEDGE IN PUBLIC</span></div>
+        </div>
+        <div class="hero-art" aria-label="Topik teknologi yang sedang dieksplorasi">
+          <div class="hero-art-top"><span>NOW EXPLORING</span><span>01—04 / 2026</span></div>
+          <div class="signal-card signal-card-blue" data-float-card><span class="signal-number">01</span><strong>COMPUTING<br>&amp; LINUX</strong><span class="signal-symbol" aria-hidden="true">⌘</span></div>
+          <div class="signal-card signal-card-yellow" data-float-card><span class="signal-number">02</span><strong>AI &amp;<br>AUTOMATION</strong><span class="signal-symbol" aria-hidden="true">✳</span></div>
+          <div class="signal-card signal-card-white" data-float-card><span class="signal-number">03</span><strong>NETWORKING<br>&amp; TELECOM</strong><span class="signal-symbol" aria-hidden="true">⌁</span></div>
+          <div class="hero-art-foot"><span>LEARN / TEST / DOCUMENT</span><span class="mono">TA—001</span></div>
+          <span class="art-sticker">TECH<br>NOTES<br>↗</span>
+        </div>
+        <div class="hero-bottomline"><span>TECHNOLOGY</span><span>DIGITAL CULTURE</span><span>COMPUTING</span><span>ARTIFICIAL INTELLIGENCE</span></div>
+      </section>
+      <section class="intro-section section-wrap" id="about" aria-labelledby="aboutTitle">
+        <div class="section-index"><span>01</span><span>ABOUT</span></div>
+        <div class="intro-grid"><h2 id="aboutTitle" data-word-reveal>Belajar, mencoba, lalu membagikan.</h2><div class="intro-copy"><p id="aboutDescription">Saya percaya teknologi paling menarik ketika kita tidak hanya menggunakannya, tetapi juga memahami cara kerjanya. Website ini menjadi ruang untuk mencatat proses belajar, berbagi temuan, dan mengarsipkan eksperimen digital.</p><a class="text-link" href="#connect">More about this space <span aria-hidden="true">↗</span></a></div></div>
+      </section>
+      <section class="explore-section section-wrap" id="explore" aria-labelledby="exploreTitle">
+        <div class="section-heading"><div class="section-index"><span>02</span><span>AREAS OF INTEREST</span></div><div class="heading-row"><h2 id="exploreTitle">What I explore<span class="blue-period">.</span></h2><p>Topiknya luas. Benang merahnya tetap teknologi.</p></div></div>
+        <div class="topic-grid">
+          <article class="topic-card topic-card-blue" data-motion-card><div class="topic-top"><span>01 / COMPUTING</span><span aria-hidden="true">↗</span></div><div class="topic-icon" aria-hidden="true">⌘</div><h3>Computer<br>&amp; Linux</h3><p>Operating systems, open source, software, hardware, dan troubleshooting.</p><span class="topic-stamp">SYSTEM / SOFTWARE</span></article>
+          <article class="topic-card topic-card-yellow" data-motion-card><div class="topic-top"><span>02 / INTELLIGENCE</span><span aria-hidden="true">↗</span></div><div class="topic-icon" aria-hidden="true">✳</div><h3>AI &amp;<br>Automation</h3><p>AI tools, machine learning, automasi, dan eksperimen produktivitas.</p><span class="topic-stamp">AI / FUTURE</span></article>
+          <article class="topic-card topic-card-light" data-motion-card><div class="topic-top"><span>03 / CONNECTIVITY</span><span aria-hidden="true">↗</span></div><div class="topic-icon" aria-hidden="true">⌁</div><h3>Networking<br>&amp; Telecom</h3><p>Computer networks, internet, fiber optic, router, dan telekomunikasi.</p><span class="topic-stamp">NETWORK / INFRA</span></article>
+          <article class="topic-card topic-card-dark" data-motion-card><div class="topic-top"><span>04 / DIGITAL</span><span aria-hidden="true">↗</span></div><div class="topic-icon" aria-hidden="true">◫</div><h3>Digital<br>Exploration</h3><p>Web, aplikasi, ekosistem digital, tools, serta tren teknologi terbaru.</p><span class="topic-stamp">WEB / CULTURE</span></article>
+        </div>
+      </section>
+      <section class="content-section section-wrap" id="notes" aria-labelledby="notesTitle">
+        <div class="section-heading"><div class="section-index"><span>03</span><span>NOTES &amp; DISCOVERIES</span></div><div class="heading-row"><h2 id="notesTitle">Latest notes<span class="blue-period">.</span></h2><p>Catatan, tutorial, opini, dan hal menarik yang saya temukan.</p></div></div>
+        <div class="content-grid" id="notesGrid" aria-live="polite"><div class="empty-state"><span class="empty-mark">N—01</span><strong>Ruang catatan sedang disiapkan.</strong><p>Artikel baru akan muncul di sini setelah dipublikasikan.</p></div></div>
+      </section>
+      <section class="content-section experiments-section section-wrap" id="experiments" aria-labelledby="experimentsTitle">
+        <div class="section-heading"><div class="section-index"><span>04</span><span>PROJECTS &amp; EXPERIMENTS</span></div><div class="heading-row"><h2 id="experimentsTitle">Things I’m exploring<span class="blue-period">.</span></h2><p>Proyek kecil, eksperimen, dan proses mencoba sesuatu.</p></div></div>
+        <div class="content-grid project-grid" id="experimentsGrid" aria-live="polite"><div class="empty-state"><span class="empty-mark">X—01</span><strong>Belum ada eksperimen yang ditampilkan.</strong><p>Proyek berikutnya akan didokumentasikan di sini.</p></div></div>
+      </section>
+      <section class="connect-section section-wrap" id="connect" aria-labelledby="connectTitle">
+        <div class="section-index"><span>05</span><span>CONNECT</span></div>
+        <div class="connect-panel"><div><span class="connect-kicker">HAVE SOMETHING INTERESTING?</span><h2 id="connectTitle">Let's talk<br>technology<span class="yellow-period">.</span></h2></div><div class="connect-aside"><p>Terbuka untuk diskusi, berbagi ide, belajar bersama, dan kolaborasi yang relevan.</p><div class="social-links" id="socialLinks"><a href="https://www.tiktok.com/@TamaAndrea01" target="_blank" rel="noopener noreferrer">TikTok <span>↗</span></a><a href="https://www.instagram.com/tamaandrea.id/" target="_blank" rel="noopener noreferrer">Instagram <span>↗</span></a><a href="https://github.com/M-TamDre07" target="_blank" rel="noopener noreferrer">GitHub <span>↗</span></a></div></div></div>
+      </section>
+    </main>
+    <footer class="site-footer section-wrap"><a class="footer-brand" href="#top">Tama Andrea<span>.</span></a><p id="footerDescription">A personal space for technology, digital exploration, and continuous learning.</p><div class="footer-bottom"><span>© <span id="currentYear">2026</span> TAMA ANDREA</span><span>MADE WITH CURIOSITY</span><a href="/admin" rel="nofollow">ADMIN ↗</a></div></footer>
   </div>
-</div>
-<header class="site-header">
-  <div class="container nav">
-    <a class="brand" href="/" aria-label="Tama Andrea Studio">
-      <img src="/assets/images/brand/logo-tamaandreastudio.jpg" alt="" width="40" height="40">
-      <span><strong data-site-content="studioName">Tama Andrea Studio</strong><small>Graphic Design Studio</small></span>
-    </a>
-    <nav class="nav-links" aria-label="Navigasi utama"></nav>
-    <div class="nav-actions">
-      <button class="icon-btn" id="theme" type="button" aria-label="Ganti tema"></button>
-      <button class="menu-btn" id="menu" type="button" aria-label="Buka menu" aria-expanded="false"></button>
-    </div>
-  </div>
-  <nav class="mobile-panel" id="mobileMenu" aria-label="Navigasi mobile"></nav>
-</header>
-<main id="main">
-  <nav class="container breadcrumb" aria-label="Breadcrumb">
-    <a href="/">Beranda</a><span aria-hidden="true">/</span><span aria-current="page">Desain grafis</span>
-  </nav>
-
-  <section class="home-hero">
-    <div class="container home-hero-grid">
-      <div class="home-hero-copy reveal">
-        <span class="eyebrow">DESAIN GRAFIS · KALIANDA, LAMPUNG SELATAN</span>
-        <h1><span data-site-content="heroTitleStart">Visual yang punya</span> <span data-site-content="heroTitleAccent">arah dan tujuan.</span></h1>
-        <p class="home-lead" data-site-content="heroDescription">Layanan desain grafis untuk kebutuhan personal, sekolah, komunitas, kreator, dan UMKM. Mulai dari ide sederhana sampai materi visual siap dipublikasikan.</p>
-        <div class="actions">
-          <a class="btn btn-primary" href="/pesan.html" data-icon="arrow-up-right">Pesan desain</a>
-          <a class="btn btn-secondary" href="/karya.html" data-icon="image">Lihat karya</a>
-        </div>
-        <div class="home-meta">
-          <span>Brief dan ruang lingkup jelas</span>
-          <span>Konfirmasi sebelum pengerjaan</span>
-          <span>Kalianda · Lampung Selatan</span>
-        </div>
-      </div>
-      <aside class="home-brand-panel reveal" aria-label="Profil singkat studio">
-        <div class="home-brand-top"><span>STUDIO PROFILE</span><img class="home-brand-symbol" src="/assets/images/brand/logo-tamaandreastudio.jpg" alt="Identitas Tama Andrea Studio" width="42" height="42"></div>
-        <div class="home-brand-mark">
-          <img src="/assets/images/brand/logo-tamaandreastudio.jpg" alt="Logo Tama Andrea Studio" width="64" height="64">
-          <div><strong data-site-content="studioName">Tama Andrea Studio</strong><span>Independent Graphic Design Studio</span></div>
-        </div>
-        <div class="home-brand-lines">
-          <div><span>Fokus</span><b>Graphic Design</b></div>
-          <div><span>Area</span><b data-site-content="locationLabel">Kalianda · Lampung Selatan</b></div>
-        </div>
-        <div class="studio-profile-foot"><span>01</span><span>Ide · Brief · Visual · Final</span></div>
-      </aside>
-    </div>
-  </section>
-
-  <section class="section intro-section">
-    <div class="container">
-      <div class="section-head">
-        <div><span class="eyebrow">TENTANG LAYANAN</span><h2>Desain dimulai dari kebutuhan yang jelas.</h2></div>
-        <p>Setiap kebutuhan visual punya tujuan, ukuran, audiens, dan konteks yang berbeda. Karena itu, proses dimulai dengan memahami brief sebelum desain dikerjakan.</p>
-      </div>
-      <div class="intro-grid">
-        <div class="intro-copy">
-          <p>Tama Andrea Studio berfokus pada layanan desain grafis untuk kebutuhan personal, sekolah, komunitas, kreator, dan usaha kecil. Kamu tidak harus mengetahui istilah desain—cukup jelaskan pesan yang ingin disampaikan dan media tempat desain akan digunakan.</p>
-          <ul class="intro-points">
-            <li>Tujuan desain dan target audiens dibahas sejak awal.</li>
-            <li>Ukuran, teks, referensi, dan deadline dicatat dalam brief.</li>
-            <li>Ruang lingkup serta biaya dikonfirmasi sebelum pengerjaan.</li>
-          </ul>
-          <a class="text-link" href="/tentang.html">Kenali studio lebih lanjut <span aria-hidden="true">→</span></a>
-        </div>
-        <aside class="intro-card">
-          <span class="intro-card-kicker">ALUR KEBUTUHAN</span>
-          <h3>Dari ide menjadi materi visual.</h3>
-          <div class="intro-card-flow">
-            <div><span>01</span><b>Tujuan</b><small>Apa yang ingin disampaikan?</small></div>
-            <div><span>02</span><b>Brief</b><small>Ukuran, teks, dan referensi.</small></div>
-            <div><span>03</span><b>Visual</b><small>Pengerjaan sesuai kesepakatan.</small></div>
-            <div><span>04</span><b>File final</b><small>Hasil diserahkan sesuai kebutuhan.</small></div>
-          </div>
-        </aside>
-      </div>
-    </div>
-  </section>
-
-  <section class="section reference-services">
-    <div class="container">
-      <div class="section-head">
-        <div><span class="eyebrow">LAYANAN STUDIO</span><h2>Pilih layanan sesuai kebutuhan.</h2></div>
-        <p>Daftar layanan dan harga ditampilkan dari katalog studio. Harga akhir dapat menyesuaikan tingkat kerumitan, jumlah aset, ukuran, dan deadline.</p>
-      </div>
-      <div class="service-grid catalog-loading" id="homeServices" aria-label="Memuat katalog layanan" aria-live="polite" aria-busy="true">
-        <div class="service-skeleton" aria-hidden="true"><span class="skeleton-mark"></span><span class="skeleton-line w-40"></span><span class="skeleton-line w-75"></span><span class="skeleton-line w-90"></span><span class="skeleton-line w-60"></span><span class="skeleton-action"></span></div>
-        <div class="service-skeleton" aria-hidden="true"><span class="skeleton-mark"></span><span class="skeleton-line w-40"></span><span class="skeleton-line w-75"></span><span class="skeleton-line w-90"></span><span class="skeleton-line w-60"></span><span class="skeleton-action"></span></div>
-        <div class="service-skeleton" aria-hidden="true"><span class="skeleton-mark"></span><span class="skeleton-line w-40"></span><span class="skeleton-line w-75"></span><span class="skeleton-line w-90"></span><span class="skeleton-line w-60"></span><span class="skeleton-action"></span></div>
-      </div>
-      <div class="section-action"><a class="btn btn-secondary" href="/layanan.html" data-icon="arrow-right">Lihat seluruh layanan</a></div>
-    </div>
-  </section>
-
-  <section class="section consultation-section">
-    <div class="container">
-      <div class="consultation-band">
-        <div><span class="eyebrow">KONSULTASI KEBUTUHAN</span><h2>Belum yakin layanan yang tepat?</h2><p>Ceritakan tujuan desainmu terlebih dahulu. Studio akan membantu mengidentifikasi kebutuhan dan ruang lingkup pengerjaan.</p></div>
-        <a class="btn btn-primary" href="/pesan.html" data-icon="message-circle">Diskusikan kebutuhan</a>
-      </div>
-    </div>
-  </section>
-
-  <section class="section alt process-section">
-    <div class="container">
-      <div class="section-head">
-        <div><span class="eyebrow">PROSES PENGERJAAN</span><h2>Lima tahap, dari brief sampai final.</h2></div>
-        <p>Alur kerja dibuat agar kebutuhan, biaya, dan hasil yang disepakati dapat dipahami sejak awal.</p>
-      </div>
-      <div class="process-grid reference-steps">
-        <article class="process"><div class="number">01</div><h3>Kirim brief</h3><p>Ceritakan tujuan, ukuran, teks, referensi, dan deadline.</p></article>
-        <article class="process"><div class="number">02</div><h3>Peninjauan</h3><p>Kebutuhan dan tingkat kerumitan ditinjau sebelum penawaran.</p></article>
-        <article class="process"><div class="number">03</div><h3>Konfirmasi</h3><p>Ruang lingkup, harga, dan waktu pengerjaan disepakati.</p></article>
-        <article class="process"><div class="number">04</div><h3>Pengerjaan</h3><p>Desain dibuat berdasarkan brief yang telah dikonfirmasi.</p></article>
-        <article class="process"><div class="number">05</div><h3>Finalisasi</h3><p>Revisi mengikuti kesepakatan, lalu file final diserahkan.</p></article>
-      </div>
-    </div>
-  </section>
-
-  <section class="section benefits-section">
-    <div class="container">
-      <div class="section-head">
-        <div><span class="eyebrow">PENGALAMAN KERJA</span><h2>Informasi yang jelas di setiap tahap.</h2></div>
-        <p>Bagian penting dalam proses studio adalah menyamakan pemahaman sebelum pekerjaan dimulai.</p>
-      </div>
-      <div class="benefit-grid">
-        <article class="benefit-card"><span class="benefit-index">01</span><h3>Brief lebih terarah</h3><p>Tujuan, ukuran, teks, referensi, dan deadline dicatat agar kebutuhan tidak tertukar.</p></article>
-        <article class="benefit-card"><span class="benefit-index">02</span><h3>Kesepakatan di awal</h3><p>Ruang lingkup, biaya, serta waktu pengerjaan dikonfirmasi sebelum produksi.</p></article>
-        <article class="benefit-card"><span class="benefit-index">03</span><h3>Hasil sesuai brief</h3><p>File final diserahkan mengikuti kebutuhan dan kesepakatan pesanan.</p></article>
-      </div>
-    </div>
-  </section>
-
-  <section class="section alt portfolio-section">
-    <div class="container">
-      <div class="section-head">
-        <div><span class="eyebrow">PORTOFOLIO STUDIO</span><h2>Contoh karya yang telah dipublikasikan.</h2></div>
-        <p>Portofolio diambil dari koleksi yang dikelola studio. Contoh karya dapat membantu memberi gambaran tentang pendekatan visual.</p>
-      </div>
-      <div class="portfolio catalog-loading" id="studioPortfolio" aria-label="Memuat portofolio" aria-live="polite" aria-busy="true">
-        <div class="portfolio-skeleton" aria-hidden="true"><span class="skeleton-image"></span><span class="skeleton-line w-75"></span><span class="skeleton-line w-40"></span></div>
-        <div class="portfolio-skeleton" aria-hidden="true"><span class="skeleton-image"></span><span class="skeleton-line w-75"></span><span class="skeleton-line w-40"></span></div>
-        <div class="portfolio-skeleton" aria-hidden="true"><span class="skeleton-image"></span><span class="skeleton-line w-75"></span><span class="skeleton-line w-40"></span></div>
-        <div class="portfolio-skeleton" aria-hidden="true"><span class="skeleton-image"></span><span class="skeleton-line w-75"></span><span class="skeleton-line w-40"></span></div>
-      </div>
-      <div class="section-action"><a class="btn btn-secondary" href="/karya.html" data-icon="arrow-right">Lihat portofolio lengkap</a></div>
-    </div>
-  </section>
-
-  <section class="section audience-section">
-    <div class="container">
-      <div class="section-head">
-        <div><span class="eyebrow">KEBUTUHAN YANG DILAYANI</span><h2>Untuk berbagai konteks dan aktivitas.</h2></div>
-        <p>Setiap proyek dibahas berdasarkan tujuan dan media penggunaannya, bukan hanya jenis desainnya.</p>
-      </div>
-      <div class="audience-strip" aria-label="Segmen pelanggan">
-        <span>Personal</span><span>Sekolah</span><span>Komunitas</span><span>Kreator</span><span>UMKM</span>
-      </div>
-    </div>
-  </section>
-
-  <section class="section alt faq-section">
-    <div class="container">
-      <div class="section-head">
-        <div><span class="eyebrow">PERTANYAAN UMUM</span><h2>Hal yang sering ditanyakan.</h2></div>
-        <p>Jawaban di bawah dikelola melalui sistem studio dan dapat diperbarui tanpa mengubah halaman website.</p>
-      </div>
-      <div class="faq-list catalog-loading" id="studioFaqs" aria-label="Memuat pertanyaan umum" aria-live="polite" aria-busy="true">
-        <article class="review-skeleton" aria-hidden="true"><span class="skeleton-line w-60"></span><span class="skeleton-line w-90"></span><span class="skeleton-line w-75"></span></article>
-        <article class="review-skeleton" aria-hidden="true"><span class="skeleton-line w-60"></span><span class="skeleton-line w-90"></span><span class="skeleton-line w-75"></span></article>
-      </div>
-      <div class="section-action"><a class="text-link" href="/bantuan.html">Buka pusat bantuan <span aria-hidden="true">→</span></a></div>
-    </div>
-  </section>
-
-  <section class="section closing-section">
-    <div class="container">
-      <div class="cta closing-cta">
-        <div><span class="eyebrow">MULAI PROYEK</span><h2>Ada ide visual yang ingin diwujudkan?</h2><p>Kirim kebutuhan desainmu. Tidak harus mengetahui istilah desain—cukup jelaskan hasil yang kamu butuhkan.</p></div>
-        <div class="cta-actions"><a class="btn btn-secondary" href="/karya.html" data-icon="image">Lihat karya</a><a class="btn btn-primary" href="/pesan.html" data-icon="arrow-up-right">Buat pesanan</a></div>
-      </div>
-    </div>
-  </section>
-</main>
-<footer class="footer">
-  <div class="container footer-grid">
-    <div><h3 data-site-content="studioName">Tama Andrea Studio</h3><p data-site-content="footerDescription">Studio desain grafis independen untuk kebutuhan visual personal, sekolah, komunitas, kreator, dan UMKM.</p></div>
-    <div class="footer-links"><h4>Studio</h4><a href="/layanan.html">Layanan</a><a href="/karya.html">Karya & ulasan</a><a href="/tentang.html">Tentang</a></div>
-    <div class="footer-links"><h4>Pemesanan</h4><a href="/pesan.html">Pesan desain</a><a href="/pesan.html#tracker">Cek pesanan</a></div>
-    <div class="footer-links"><h4>Bantuan</h4><a href="/bantuan.html">FAQ</a><a href="/keluhan.html">Kontak & masukan</a><a href="/privasi.html">Privasi</a></div>
-  </div>
-  <div class="container footer-bottom"><span>© <span id="year"></span> Tama Andrea Studio</span><span>Made in Indonesia</span></div>
-</footer>
-<script src="/js/site.js" defer></script>
 </body>
 </html>

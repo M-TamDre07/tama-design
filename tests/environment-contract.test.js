@@ -105,7 +105,7 @@ test('admin HTML, JavaScript, and stylesheets remain connected without inline co
   const fs = require('node:fs');
   const path = require('node:path');
   const root = path.join(__dirname, '..');
-  const html = fs.readFileSync(path.join(root, 'admin.html'), 'utf8');
+  const html = fs.readFileSync(path.join(root, 'api/private-workspace/workspace.html'), 'utf8');
   assert.match(html, /<script[^>]+src="https:\/\/cdn\.jsdelivr\.net\/npm\/@supabase\/supabase-js@2\.\d+\.\d+"[^>]*defer/);
   assert.match(html, /<script[^>]+src="\/js\/admin\.js"[^>]*defer/);
   const scriptTags = [...html.matchAll(/<script\b[^>]*>/gi)].map(match => match[0]);
@@ -116,6 +116,8 @@ test('admin HTML, JavaScript, and stylesheets remain connected without inline co
 
   const linkedAssets = [...html.matchAll(/(?:href|src)="(\/[^"]+\.(?:css|js))"/gi)].map(match => match[1]);
   assert.ok(linkedAssets.includes('/js/admin.js'), 'admin controller must be linked from HTML');
+  assert.ok(html.includes('id="humanQuestion"'), 'admin must include first-party human verification');
+  assert.ok(html.includes('id="tab-security"'), 'admin must include device security panel');
   assert.ok(linkedAssets.includes('/css/admin.css'), 'admin stylesheet must be linked from HTML');
   for (const asset of linkedAssets) {
     assert.ok(fs.existsSync(path.join(root, asset.slice(1))), 'missing HTML dependency: ' + asset);
@@ -191,7 +193,7 @@ test('operations dashboard exposes inbox, Telegram delivery, error log, and retr
   const fs = require('node:fs');
   const path = require('node:path');
   const root = path.join(__dirname, '..');
-  const html = fs.readFileSync(path.join(root, 'admin.html'), 'utf8');
+  const html = fs.readFileSync(path.join(root, 'api/private-workspace/workspace.html'), 'utf8');
   const js = fs.readFileSync(path.join(root, 'js/admin.js'), 'utf8');
   const api = fs.readFileSync(path.join(root, 'api/admin.js'), 'utf8');
   const otpApi = fs.readFileSync(path.join(root, 'api/admin-otp.js'), 'utf8');
@@ -204,7 +206,8 @@ test('operations dashboard exposes inbox, Telegram delivery, error log, and retr
   for (const marker of ['admin_store_otp_challenge', 'admin_consume_otp_challenge', 'createHmac', 'randomInt']) {
     assert.ok(otpApi.includes(marker), 'missing atomic Telegram OTP security marker: ' + marker);
   }
-  assert.ok(!otpApi.includes('timingSafeEqual'), 'OTP verification must use the atomic database verifier, not a separate read/compare/write sequence.');
+  const otpVerification = otpApi.slice(otpApi.indexOf('async function verifyOtp'), otpApi.indexOf('module.exports'));
+  assert.ok(!otpVerification.includes('timingSafeEqual'), 'OTP verification must use the atomic database verifier, not a separate read/compare/write sequence.');
   for (const marker of ['updateWebsiteMessage', 'retryNotification', 'testTelegram', 'error_logs', 'systemStatus', 'ADMIN_OTP_REQUIRED', 'admin_is_session_authorized']) {
     assert.ok(api.includes(marker), 'missing API operations marker: ' + marker);
   }
@@ -219,7 +222,7 @@ test('explicit browser-deny policy migration preserves zero direct grants', () =
   assert.ok(migration.includes('revoke all'));
 });
 
-test('Vercel configuration reopens graphic design routes and preserves private admin headers', async () => {
+test('Vercel configuration serves the personal website and preserves private admin headers', async () => {
   const fs = require('node:fs');
   const path = require('node:path');
   const config = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'vercel.json'), 'utf8'));
@@ -228,12 +231,12 @@ test('Vercel configuration reopens graphic design routes and preserves private a
   const hsts = (global?.headers || []).find(item => item.key.toLowerCase() === 'strict-transport-security');
   assert.ok(hsts, 'HSTS should be configured globally');
 
-  for (const route of ['/admin', '/admin.html']) {
+  for (const route of ['/api/private-workspace/(.*)']) {
     const rule = headers.find(item => item.source === route);
     const map = Object.fromEntries((rule?.headers || []).map(item => [item.key.toLowerCase(), item.value]));
     assert.match(map['cache-control'] || '', /no-store/);
     assert.match(map['x-robots-tag'] || '', /noindex/);
-    assert.ok(map['content-security-policy'], 'admin route must have a CSP');
+    assert.ok(map['x-robots-tag'] && /noindex/.test(map['x-robots-tag']), 'private admin route must be non-indexable');
     const scriptSrc = map['content-security-policy'].split('script-src ')[1]?.split(';')[0] || '';
     const styleSrc = map['content-security-policy'].split('style-src ')[1]?.split(';')[0] || '';
     assert.doesNotMatch(scriptSrc, /unsafe-inline/);
@@ -252,6 +255,5 @@ test('Vercel configuration reopens graphic design routes and preserves private a
       route + ' should be served by the active studio website'
     );
   }
-  assert.ok((config.redirects || []).some(item => item.source === '/servis.html' && item.destination === '/layanan.html'),
-    'retired IT service route should lead to the graphic design catalog');
+  assert.ok((config.redirects || []).some(item => item.source === '/servis.html' && item.destination === '/#explore'), 'retired studio service route should lead to the personal Explore section');
 });

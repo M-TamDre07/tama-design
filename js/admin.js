@@ -1,6 +1,6 @@
 (function(){
 'use strict';
-var client=null, challengeId='', currentOrders=[], currentCustomers=[], currentSchedule=[], currentAudit=[], currentMessages=[], currentNotifications=[], currentErrorLogs=[], currentStudioServices=[], currentStudioReviews=[], currentSiteConfig={}, currentTransactions=[], currentReceipts=[], currentServiceNotes=[], currentOrderEvents=[], currentPortfolio=[], currentFaq=[], currentPaymentMethods=[], currentMediaAssets=[], currentAchievements=[], currentNews=[];
+var client=null, challengeId='', humanChallengeToken='', humanProof='', currentDeviceSessions=[], currentOrders=[], currentCustomers=[], currentSchedule=[], currentAudit=[], currentMessages=[], currentNotifications=[], currentErrorLogs=[], currentStudioServices=[], currentStudioReviews=[], currentSiteConfig={}, currentTransactions=[], currentReceipts=[], currentServiceNotes=[], currentOrderEvents=[], currentPortfolio=[], currentFaq=[], currentPaymentMethods=[], currentMediaAssets=[], currentAchievements=[], currentNews=[];
 var $=function(selector){return document.querySelector(selector);};
 function escapeHtml(value){return String(value==null?'':value).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function showStatus(element,message,type){element.textContent=message||'';element.className='status'+(type?' '+type:'');}
@@ -51,7 +51,7 @@ function renderCustomers(){
  $('#customersBody').innerHTML=currentCustomers.map(function(c){return '<tr data-customer="'+escapeHtml(c.id)+'"><td>'+escapeHtml(c.customer_code||'—')+'</td><td>'+escapeHtml(c.name)+'</td><td>'+escapeHtml(c.email_normalized)+'</td><td>'+escapeHtml(c.whatsapp||'—')+'</td><td>'+escapeHtml(c.order_count||0)+'</td><td>'+escapeHtml(fmtDate(c.last_order_at))+'</td><td><button class="btn primary edit-customer">Edit</button></td></tr>';}).join('')||'<tr><td colspan="7">Belum ada data pelanggan.</td></tr>';
 }
 function renderPortfolio(){
- $('#portfolioBody').innerHTML=currentPortfolio.map(function(x){var service=currentStudioServices.find(function(s){return s.id===x.service_id;});var image=x.media_asset_id?'Media WebP':'URL lama';return '<tr data-portfolio="'+escapeHtml(x.id)+'"><td><strong>'+escapeHtml(x.title)+'</strong><small>'+escapeHtml(image)+(service?' · '+escapeHtml(service.name):'')+'</small></td><td>'+escapeHtml(x.category)+'</td><td>'+escapeHtml(x.sort_order)+'</td><td>'+(x.active?'Aktif':'Tersembunyi')+'</td><td><div class="row-actions"><button class="btn primary edit-portfolio">Edit</button><button class="btn toggle-portfolio">'+(x.active?'Sembunyikan':'Tampilkan')+'</button></div></td></tr>';}).join('')||'<tr><td colspan="5">Belum ada karya.</td></tr>';
+ $('#portfolioBody').innerHTML=currentPortfolio.map(function(x){var stack=Array.isArray(x.stack)?x.stack.join(', '):'';var links=[x.project_url?'Demo':'',x.repository_url?'Repo':''].filter(Boolean).join(' · ');return '<tr data-portfolio="'+escapeHtml(x.id)+'"><td><strong>'+escapeHtml(x.title)+'</strong><small>'+escapeHtml(links||'No external link')+'</small><small>'+escapeHtml(stack)+'</small></td><td>'+escapeHtml(x.category)+'</td><td>'+escapeHtml(x.sort_order)+'</td><td>'+(x.active?'Aktif':'Tersembunyi')+'</td><td><div class="row-actions"><button class="btn primary edit-portfolio">Edit</button><button class="btn toggle-portfolio">'+(x.active?'Sembunyikan':'Tampilkan')+'</button></div></td></tr>';}).join('')||'<tr><td colspan="5">Belum ada eksperimen.</td></tr>';
 }
 function renderFaq(){
  $('#faqBody').innerHTML=currentFaq.map(function(x){return '<tr data-faq="'+escapeHtml(x.id)+'"><td><strong>'+escapeHtml(x.question)+'</strong><small>'+escapeHtml(x.answer)+'</small></td><td>'+escapeHtml(x.category)+'</td><td>'+escapeHtml(x.sort_order)+'</td><td>'+(x.active?'Aktif':'Tersembunyi')+'</td><td><div class="row-actions"><button class="btn primary edit-faq">Edit</button><button class="btn toggle-faq">'+(x.active?'Sembunyikan':'Tampilkan')+'</button></div></td></tr>';}).join('')||'<tr><td colspan="5">Belum ada FAQ.</td></tr>';
@@ -70,14 +70,17 @@ function renderAudit(){
  $('#auditBody').innerHTML=currentAudit.map(function(a){return '<tr><td>'+escapeHtml(fmtDate(a.created_at))+'</td><td>'+escapeHtml(a.actor_email||'—')+'</td><td>'+escapeHtml(a.action)+'</td><td>'+escapeHtml(JSON.stringify(a.details||{}))+'</td></tr>';}).join('')||'<tr><td colspan="4">Belum ada aktivitas.</td></tr>';
 }
 function renderSiteContent(){
- $('#siteHeroStart').value=currentSiteConfig.heroTitleStart||'';
- $('#siteHeroAccent').value=currentSiteConfig.heroTitleAccent||'';
- $('#siteHeroDescription').value=currentSiteConfig.heroDescription||'';
- $('#siteStudioName').value=currentSiteConfig.studioName||'Tama Andrea Studio';
- $('#siteLocationLabel').value=currentSiteConfig.locationLabel||'';
- $('#siteWhatsapp').value=currentSiteConfig.contactWhatsapp||'';
- $('#siteFooterDescription').value=currentSiteConfig.footerDescription||'';
- $('#siteRevisionPolicy').value=currentSiteConfig.revisionPolicy||'';
+ $('#siteHeroStart').value=currentSiteConfig.brandVersion==='personal-tech-v1'?(currentSiteConfig.heroTitleStart||'Exploring the digital world,'):'Exploring the digital world,';
+ $('#siteHeroAccent').value=currentSiteConfig.brandVersion==='personal-tech-v1'?(currentSiteConfig.heroTitleAccent||'one idea at a time.'):'one idea at a time.';
+ $('#siteHeroDescription').value=currentSiteConfig.brandVersion==='personal-tech-v1'?(currentSiteConfig.heroDescription||'Hi, saya Tama Andrea. Saya mengeksplorasi komputer, Linux, jaringan, teknologi digital, dan AI.'):'Hi, saya Tama Andrea. Saya mengeksplorasi komputer, Linux, jaringan, teknologi digital, dan AI—lalu mendokumentasikan hal yang saya pelajari, uji, dan temukan.';
+ $('#siteStudioName').value=currentSiteConfig.studioName||'Tama Andrea';
+ $('#siteLocationLabel').value=currentSiteConfig.tagline||'PERSONAL TECHNOLOGY / INDONESIA';
+ $('#siteWhatsapp').value=currentSiteConfig.tiktokUrl||'https://www.tiktok.com/@TamaAndrea01';
+ $('#siteFooterDescription').value=currentSiteConfig.footerDescription||'A personal space for technology, digital exploration, and continuous learning.';
+ $('#siteRevisionPolicy').value=currentSiteConfig.instagramUrl||'https://www.instagram.com/tamaandrea.id/';
+ $('#siteGithubUrl').value=currentSiteConfig.githubUrl||'https://github.com/M-TamDre07';
+ $('#siteAboutTitle').value=currentSiteConfig.aboutTitle||'Belajar, mencoba, lalu membagikan.';
+ $('#siteAboutDescription').value=currentSiteConfig.aboutDescription||'Saya percaya teknologi paling menarik ketika kita tidak hanya menggunakannya, tetapi juga memahami cara kerjanya.';
 }
 function renderStudioServices(){
  $('#studioServicesBody').innerHTML=currentStudioServices.map(function(item){
@@ -179,9 +182,13 @@ function loadDashboard(){
   $('#systemStatus').textContent='Database: '+(system.database==='connected'?'terhubung':'belum terverifikasi')+' · Telegram: '+(system.telegramConfigured?'variabel tersedia':'belum dikonfigurasi')+' · Error server terbaru: '+currentErrorLogs.length+'.';
   renderOrders();renderCustomers();renderSchedule();renderAudit();renderWebsiteMessages();renderNotifications();renderErrors();renderStudioServices();renderStudioReviews();renderSiteContent();renderPortfolio();renderMediaAssets();renderAchievements();renderNews();renderFaq();renderPaymentMethods();renderBilling();
   showStatus($('#dashboardStatus'),'Data berhasil dimuat. '+new Date().toLocaleTimeString('id-ID'), 'ok');
+  loadDeviceSessions().catch(function(err){showStatus($('#securityStatus'),err.message,'error');});
  });
 }
 function showDashboard(){ $('#authView').classList.add('hidden');$('#dashboardView').classList.remove('hidden');loadDashboard().catch(function(err){showStatus($('#dashboardStatus'),err.message,'error');});}
+function loadHumanChallenge(){humanProof='';$('#humanAnswer').value='';return fetch('/api/admin-human',{headers:{Accept:'application/json'},cache:'no-store'}).then(function(r){return r.json().then(function(d){if(!r.ok||d.status!=='ok')throw new Error(d.message||'Verifikasi tidak tersedia.');humanChallengeToken=d.challengeToken;$('#humanQuestion').textContent=d.question;});});}
+function loadDeviceSessions(){showStatus($('#securityStatus'),'Memuat sesi perangkat…');return apiAdmin('security-sessions').then(function(d){currentDeviceSessions=d.sessions||[];renderDeviceSessions();showStatus($('#securityStatus'),d.schemaReady===false?'Skema pencatatan perangkat belum diterapkan ke Supabase.':'Data sesi perangkat diperbarui.',d.schemaReady===false?'':'ok');});}
+function renderDeviceSessions(){var body=$('#deviceSessionsBody');if(!body)return;body.innerHTML=currentDeviceSessions.map(function(s){var revoked=!!s.revokedAt;return '<tr data-device-session="'+escapeHtml(s.id)+'"><td>'+escapeHtml(s.deviceLabel)+'<small>'+escapeHtml(s.operatingSystem)+'</small></td><td>'+escapeHtml(s.browser)+'</td><td><code>'+escapeHtml(s.ipHash||'—')+'</code></td><td>'+escapeHtml(fmtDate(s.lastSeenAt||s.createdAt))+'</td><td>'+(revoked?'Dicabut':'Aktif')+'</td><td>'+(revoked?'—':'<button class="btn revoke-device-session" type="button">Cabut sesi</button>')+'</td></tr>';}).join('')||'<tr><td colspan="6">Belum ada catatan sesi perangkat. Login berikutnya akan tercatat.</td></tr>';}
 function adminOtpRequest(action,payload){
  return client.auth.getSession().then(function(r){
   var token=r.data&&r.data.session&&r.data.session.access_token;
@@ -197,18 +204,30 @@ function requestTelegramOtp(){
  $('#mfaTitle').textContent='Verifikasi melalui Telegram';
  $('#mfaText').textContent='Kode enam digit telah diminta ke grup Telegram privat admin. Kode berlaku selama lima menit.';
  showAuth('Mengirim kode verifikasi ke grup Telegram…');
- return adminOtpRequest('request').then(function(result){
+ return adminOtpRequest('request',{humanProof:humanProof}).then(function(result){
   challengeId=result.challengeId;
   showAuth(result.message||'Kode OTP dikirim. Periksa grup Telegram admin.','ok');
  }).catch(function(err){showAuth(err.message||'Tidak dapat mengirim OTP Telegram.','error');throw err;});
 }
 $('#loginForm').addEventListener('submit',function(e){
  e.preventDefault();if(!client){showAuth('Konfigurasi Supabase belum siap.','error');return;}
- var button=$('#loginBtn');button.disabled=true;showAuth('Memeriksa akun admin…');
- client.auth.signInWithPassword({email:$('#email').value.trim(),password:$('#password').value}).then(function(r){
-  if(r.error)throw r.error;
-  return requestTelegramOtp();
- }).catch(function(err){showAuth(err.message||'Login gagal.','error');}).finally(function(){button.disabled=false;});
+ if($('#humanTrap').value){showAuth('Permintaan tidak dapat diproses.','error');return;}
+ var button=$('#loginBtn');button.disabled=true;showAuth('Memeriksa verifikasi…');
+ fetch('/api/admin-human',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({challengeToken:humanChallengeToken,answer:$('#humanAnswer').value})})
+ .then(function(r){return r.json().then(function(d){if(!r.ok||d.status!=='ok')throw new Error(d.message||'Verifikasi gagal.');humanProof=d.proof;return d;});})
+ .then(function(){showAuth('Memeriksa akun admin…');return client.auth.signInWithPassword({email:$('#email').value.trim(),password:$('#password').value});})
+ .then(function(r){if(r.error)throw r.error;return requestTelegramOtp();})
+ .catch(function(err){showAuth(err.message||'Login gagal.','error');loadHumanChallenge().catch(function(){});})
+ .finally(function(){button.disabled=false;});
+});
+$('#refreshHumanBtn').addEventListener('click',function(){loadHumanChallenge().catch(function(err){showAuth(err.message,'error');});});
+$('#refreshSecurityBtn').addEventListener('click',function(){loadDeviceSessions().catch(function(err){showStatus($('#securityStatus'),err.message,'error');});});
+$('#deviceSessionsBody').addEventListener('click',function(e){
+ var button=e.target.closest('.revoke-device-session');if(!button)return;
+ var row=button.closest('tr[data-device-session]');if(!row||!window.confirm('Cabut sesi login perangkat ini? Perangkat tersebut akan diminta login ulang.'))return;
+ button.disabled=true;
+ apiAdmin('',{action:'revoke-device-session',sessionId:row.dataset.deviceSession}).then(function(){return loadDeviceSessions();})
+ .catch(function(err){showStatus($('#securityStatus'),err.message,'error');}).finally(function(){button.disabled=false;});
 });
 $('#verifyMfaBtn').addEventListener('click',function(){
  var code=$('#mfaCode').value.replace(/\s+/g,'');
@@ -225,11 +244,14 @@ $('#siteContentForm').addEventListener('submit',function(e){
   heroTitleAccent:$('#siteHeroAccent').value.trim(),
   heroDescription:$('#siteHeroDescription').value.trim(),
   studioName:$('#siteStudioName').value.trim(),
-  serviceFocus:'Desain Grafis',
-  locationLabel:$('#siteLocationLabel').value.trim(),
-  contactWhatsapp:$('#siteWhatsapp').value.replace(/[^0-9]/g,''),
-  footerDescription:$('#siteFooterDescription').value.trim(),
-  revisionPolicy:$('#siteRevisionPolicy').value.trim()
+  brandVersion:'personal-tech-v1',
+  tagline:$('#siteLocationLabel').value.trim(),
+  tiktokUrl:$('#siteWhatsapp').value.trim(),
+  instagramUrl:$('#siteRevisionPolicy').value.trim(),
+  githubUrl:$('#siteGithubUrl').value.trim(),
+  aboutTitle:$('#siteAboutTitle').value.trim(),
+  aboutDescription:$('#siteAboutDescription').value.trim(),
+  footerDescription:$('#siteFooterDescription').value.trim()
  });
  apiAdmin('',{action:'updateServiceConfig',config:config}).then(function(result){
   currentSiteConfig=result.config||config;renderSiteContent();showStatus(status,'Konten website berhasil disimpan.','ok');return loadDashboard();
@@ -294,7 +316,7 @@ $('#orderSort').addEventListener('change',renderOrders);
 $('#refreshBtn').addEventListener('click',function(){loadDashboard().catch(function(err){showStatus($('#dashboardStatus'),err.message,'error');});});
 document.querySelectorAll('[data-tab]').forEach(function(btn){btn.addEventListener('click',function(){
  document.querySelectorAll('[data-tab]').forEach(function(b){var active=b===btn;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active));});
- ['orders','customers','schedule','content','services','portfolio','media','achievements','news','faq','payments','billing','reviews','messages','notifications','errors','audit'].forEach(function(name){var panel=$('#tab-'+name);if(panel)panel.classList.toggle('hidden',name!==btn.dataset.tab);});
+ ['orders','customers','schedule','content','services','portfolio','media','achievements','news','faq','payments','billing','reviews','messages','notifications','errors','audit','security'].forEach(function(name){var panel=$('#tab-'+name);if(panel)panel.classList.toggle('hidden',name!==btn.dataset.tab);});
 });});
 $('#toggleCustomerForm').addEventListener('click',function(){$('#customerForm').classList.toggle('hidden');});
 $('#customersBody').addEventListener('click',function(e){var b=e.target.closest('.edit-customer');if(!b)return;var r=b.closest('tr[data-customer]'),c=currentCustomers.find(function(x){return x.id===r.dataset.customer;});if(!c)return;$('#customerId').value=c.id;$('#customerName').value=c.name||'';$('#customerEmail').value=c.email_normalized||'';$('#customerWhatsapp').value=c.whatsapp||'';$('#customerLocation').value=c.location||'';$('#customerNotes').value=c.notes||'';$('#customerSubmitBtn').textContent='Perbarui pelanggan';$('#customerForm').classList.remove('hidden');});
@@ -308,8 +330,8 @@ $('#serviceStatus').addEventListener('change',function(){$('#startTime').disable
 function resetCms(form,id){$(form).reset();$(id).value='';$(form).classList.add('hidden');}
 $('#newPortfolioBtn').addEventListener('click',function(){resetCms('#portfolioForm','#portfolioId');$('#portfolioActive').checked=true;$('#portfolioForm').classList.remove('hidden');});
 $('#cancelPortfolioBtn').addEventListener('click',function(){resetCms('#portfolioForm','#portfolioId');});
-$('#portfolioForm').addEventListener('submit',function(e){e.preventDefault();var b=e.submitter;b.disabled=true;apiAdmin('',{action:'savePortfolioItem',id:$('#portfolioId').value||undefined,title:$('#portfolioTitle').value,category:$('#portfolioCategory').value,description:$('#portfolioDescription').value,mediaAssetId:$('#portfolioMediaSelect').value,imageUrl:$('#portfolioImageUrl').value,serviceId:$('#portfolioServiceId').value,altText:$('#portfolioAlt').value,sortOrder:Number($('#portfolioSort').value),active:$('#portfolioActive').checked,featured:$('#portfolioFeatured').checked}).then(function(){resetCms('#portfolioForm','#portfolioId');return loadDashboard();}).catch(function(err){showStatus($('#dashboardStatus'),err.message,'error');}).finally(function(){b.disabled=false;});});
-$('#portfolioBody').addEventListener('click',function(e){var r=e.target.closest('tr[data-portfolio]');if(!r)return;var x=currentPortfolio.find(function(v){return v.id===r.dataset.portfolio;});if(!x)return;if(e.target.closest('.edit-portfolio')){$('#portfolioId').value=x.id;$('#portfolioTitle').value=x.title;$('#portfolioCategory').value=x.category;$('#portfolioDescription').value=x.description;$('#portfolioImageUrl').value=x.image_url||'';$('#portfolioMediaSelect').value=x.media_asset_id||'';$('#portfolioServiceId').value=x.service_id||'';$('#portfolioAlt').value=x.alt_text;$('#portfolioSort').value=x.sort_order;$('#portfolioActive').checked=x.active;$('#portfolioFeatured').checked=x.featured;$('#portfolioForm').classList.remove('hidden');}if(e.target.closest('.toggle-portfolio'))apiAdmin('',{action:'setPortfolioActive',id:x.id,active:!x.active}).then(loadDashboard).catch(function(err){showStatus($('#dashboardStatus'),err.message,'error');});});
+$('#portfolioForm').addEventListener('submit',function(e){e.preventDefault();var b=e.submitter;b.disabled=true;apiAdmin('',{action:'savePortfolioItem',id:$('#portfolioId').value||undefined,title:$('#portfolioTitle').value,category:$('#portfolioCategory').value,description:$('#portfolioDescription').value,mediaAssetId:$('#portfolioMediaSelect').value,imageUrl:$('#portfolioImageUrl').value,serviceId:$('#portfolioServiceId').value,altText:$('#portfolioAlt').value,projectUrl:$('#portfolioProjectUrl').value,repositoryUrl:$('#portfolioRepositoryUrl').value,stack:$('#portfolioStack').value,sortOrder:Number($('#portfolioSort').value),active:$('#portfolioActive').checked,featured:$('#portfolioFeatured').checked}).then(function(){resetCms('#portfolioForm','#portfolioId');return loadDashboard();}).catch(function(err){showStatus($('#dashboardStatus'),err.message,'error');}).finally(function(){b.disabled=false;});});
+$('#portfolioBody').addEventListener('click',function(e){var r=e.target.closest('tr[data-portfolio]');if(!r)return;var x=currentPortfolio.find(function(v){return v.id===r.dataset.portfolio;});if(!x)return;if(e.target.closest('.edit-portfolio')){$('#portfolioId').value=x.id;$('#portfolioTitle').value=x.title;$('#portfolioCategory').value=x.category;$('#portfolioDescription').value=x.description;$('#portfolioImageUrl').value=x.image_url||'';$('#portfolioMediaSelect').value=x.media_asset_id||'';$('#portfolioServiceId').value=x.service_id||'';$('#portfolioAlt').value=x.alt_text;$('#portfolioProjectUrl').value=x.project_url||'';$('#portfolioRepositoryUrl').value=x.repository_url||'';$('#portfolioStack').value=Array.isArray(x.stack)?x.stack.join(', '):'';$('#portfolioSort').value=x.sort_order;$('#portfolioActive').checked=x.active;$('#portfolioFeatured').checked=x.featured;$('#portfolioForm').classList.remove('hidden');}if(e.target.closest('.toggle-portfolio'))apiAdmin('',{action:'setPortfolioActive',id:x.id,active:!x.active}).then(loadDashboard).catch(function(err){showStatus($('#dashboardStatus'),err.message,'error');});});
 $('#newFaqBtn').addEventListener('click',function(){resetCms('#faqForm','#faqId');$('#faqActive').checked=true;$('#faqForm').classList.remove('hidden');});
 $('#cancelFaqBtn').addEventListener('click',function(){resetCms('#faqForm','#faqId');});
 $('#faqForm').addEventListener('submit',function(e){e.preventDefault();var b=e.submitter;b.disabled=true;apiAdmin('',{action:'saveFaqItem',id:$('#faqId').value||undefined,question:$('#faqQuestion').value,answer:$('#faqAnswer').value,category:$('#faqCategory').value,sortOrder:Number($('#faqSort').value),active:$('#faqActive').checked}).then(function(){resetCms('#faqForm','#faqId');return loadDashboard();}).catch(function(err){showStatus($('#dashboardStatus'),err.message,'error');}).finally(function(){b.disabled=false;});});

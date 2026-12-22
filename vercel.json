@@ -138,20 +138,45 @@
           "value": "no-referrer"
         }
       ]
+    },
+    {
+      "source": "/api/private-workspace/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-store, max-age=0"
+        },
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow, noarchive"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "no-referrer"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "DENY"
+        },
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://oimpglrxjgdifzmmdogz.supabase.co wss://oimpglrxjgdifzmmdogz.supabase.co; font-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "camera=(), microphone=(), geolocation=()"
+        }
+      ]
     }
   ],
   "rewrites": [
     {
-      "source": "/berita/:slug",
+      "source": "/notes/:slug",
       "destination": "/api/news-page"
     },
     {
-      "source": "/news-sitemap.xml",
+      "source": "/notes-sitemap.xml",
       "destination": "/api/news-sitemap"
-    },
-    {
-      "source": "/admin",
-      "destination": "/admin.html"
     },
     {
       "source": "/style.css",
@@ -232,6 +257,16 @@
   ],
   "redirects": [
     {
+      "source": "/admin",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/admin.html",
+      "destination": "/",
+      "permanent": false
+    },
+    {
       "source": "/docs/(.*)",
       "destination": "/",
       "permanent": false
@@ -247,14 +282,79 @@
       "permanent": false
     },
     {
-      "source": "/servis.html",
-      "destination": "/layanan.html",
-      "permanent": true
-    },
-    {
       "source": "/index-live.html",
       "destination": "/",
       "permanent": true
+    },
+    {
+      "source": "/berita/:slug",
+      "destination": "/notes/:slug",
+      "permanent": true
+    },
+    {
+      "source": "/news-sitemap.xml",
+      "destination": "/notes-sitemap.xml",
+      "permanent": true
+    },
+    {
+      "source": "/berita.html",
+      "destination": "/#notes",
+      "permanent": true
+    },
+    {
+      "source": "/layanan.html",
+      "destination": "/#explore",
+      "permanent": true
+    },
+    {
+      "source": "/servis.html",
+      "destination": "/#explore",
+      "permanent": true
+    },
+    {
+      "source": "/karya.html",
+      "destination": "/#experiments",
+      "permanent": true
+    },
+    {
+      "source": "/prestasi.html",
+      "destination": "/#about",
+      "permanent": true
+    },
+    {
+      "source": "/tentang.html",
+      "destination": "/#about",
+      "permanent": true
+    },
+    {
+      "source": "/bantuan.html",
+      "destination": "/#connect",
+      "permanent": true
+    },
+    {
+      "source": "/pesan.html",
+      "destination": "/#connect",
+      "permanent": true
+    },
+    {
+      "source": "/keluhan.html",
+      "destination": "/#connect",
+      "permanent": true
+    },
+    {
+      "source": "/info.html",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/privasi.html",
+      "destination": "/",
+      "permanent": true
     }
-  ]
+  ],
+  "functions": {
+    "api/private-workspace/[key].js": {
+      "includeFiles": "api/private-workspace/workspace.html"
+    }
+  }
 }

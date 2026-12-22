@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 PAGES = (
     "index.html", "layanan.html", "karya.html", "tentang.html",
     "bantuan.html", "info.html", "pesan.html", "keluhan.html", "privasi.html",
-    "prestasi.html", "berita.html", "admin.html",
+    "prestasi.html", "berita.html", "api/private-workspace/workspace.html",
 )
 STATIC_SUFFIXES = {
     ".html", ".css", ".js", ".svg", ".png", ".jpg", ".jpeg", ".webp",
@@ -112,7 +112,7 @@ class PageAudit(HTMLParser):
             if path == "/":
                 target = ROOT / "index.html"
             elif path.rstrip("/") == "/admin":
-                target = ROOT / "admin.html"
+                target = ROOT / "api/private-workspace/workspace.html"
             else:
                 suffix = Path(path).suffix.lower()
                 if suffix not in STATIC_SUFFIXES or path.startswith("/api/"):
