@@ -62,7 +62,7 @@ jobs:
             supabase/migrations/20261103104640_restrict_order_event_trigger_execute.sql
             supabase/migrations/20261103105315_admin_transaction_atomicity.sql
             supabase/migrations/20261103111938_admin_otp_session_hardening.sql
-            supabase/migrations/20261221130000_add_admin_device_session_metadata.sql
+            supabase/migrations/20261222063102_add_admin_device_session_metadata.sql
             js/messages.js
             docs/SUPABASE_SETUP.md
             docs/ENVIRONMENT_VARIABLES.md
