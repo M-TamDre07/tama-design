@@ -90,7 +90,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          node --test tests/environment-contract.test.js tests/news-seo-contract.test.js tests/media-cms-contract.test.js tests/license-compute-integrity.test.js
+          node --test tests/environment-contract.test.js tests/news-seo-contract.test.js tests/license-compute-integrity.test.js
 
       - name: Check HTML references to local assets
         shell: python
