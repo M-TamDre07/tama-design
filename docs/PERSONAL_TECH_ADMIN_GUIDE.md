@@ -107,3 +107,15 @@ The admin CMS writes to the Tama Andrea Supabase project. Public visibility is c
 - **Media Library:** stores upload metadata in `studio_media_assets` and image bytes in Supabase Storage. Only public, ready media assets may be used as public covers/evidence.
 
 The LISO product catalogue is owned separately by the LISO LAB repository. Add or update software in LISO's canonical `public/data/software.json`; Tama reads that catalogue but does not edit LISO releases from its admin panel. Layout, topic cards, typography, and decorative hero artwork remain part of the website design rather than CMS records.
+
+
+## Security controls updated (23 December 2026)
+
+- Supabase Auth still owns email/password sign-in. The existing Telegram OTP remains the second application-level verification step; credentials and bot settings are not reset by the maintenance.
+- The browser SDK stores its short-lived auth session in `sessionStorage`, scoped to the current tab, with URL-fragment session detection disabled. Browsers can restore some tab state, so tab closure is not treated as a logout guarantee; the server-side 15-minute idle timeout, 12-hour absolute expiry, revocation flag, and live Supabase Auth session check remain authoritative.
+- The server verifies the live Supabase `auth.sessions` row and the OTP-session row on every protected admin API request.
+- Admin OTP sessions now have a **15-minute idle timeout** and retain the existing **12-hour absolute maximum lifetime**. Activity updates `last_seen_at`; expired or idle sessions are revoked server-side and require sign-in plus Telegram OTP again.
+- The Supabase browser SDK is version-pinned and uses Subresource Integrity (SRI), so a changed CDN response is rejected by the browser.
+- The self-hosted arithmetic challenge is only a lightweight anti-automation measure. It is not treated as a substitute for password authentication, Telegram OTP, rate limiting, or server authorization.
+
+**Remaining account-level action:** Supabase Security Advisor still reports leaked-password protection disabled. This project setting must be enabled in Supabase Authentication settings when the plan supports it. It has not been changed by this code maintenance.
