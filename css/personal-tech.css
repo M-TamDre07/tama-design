@@ -661,3 +661,48 @@ body { line-height: 1.62; }
   .motion-enabled .motion-item { opacity:1 !important; transform:none !important; transition:none !important; }
   .topic-card, .content-card, .proof-card, .signal-card, .ecosystem-release { transition:none !important; }
 }
+
+
+/* December 2026 polish: clearer navigation, motion, and interaction hierarchy. */
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}
+:focus-visible {
+  outline: 3px solid var(--blue-deep);
+  outline-offset: 3px;
+}
+.ecosystem-feature,
+.ecosystem-status,
+.ecosystem-release,
+.signal-card {
+  transition: transform .28s cubic-bezier(.2,.8,.2,1), box-shadow .28s ease, border-color .2s ease;
+}
+.ecosystem-feature:hover {
+  transform: translateY(-4px);
+  box-shadow: 12px 14px 0 var(--ink);
+}
+.ecosystem-status:hover {
+  box-shadow: 7px 8px 0 var(--ink);
+}
+.ecosystem-release:hover {
+  transform: translateX(3px);
+}
+.ecosystem-empty {
+  padding: 22px 0;
+  color: var(--ink);
+}
+.ecosystem-empty strong { display:block; font-size:15px; line-height:1.35; }
+.ecosystem-empty p { margin:8px 0 12px; color:#52606a; font-size:12px; line-height:1.65; }
+.ecosystem-empty a { color:var(--blue-deep); font-size:11px; font-weight:700; }
+@media (hover: none) {
+  .ecosystem-feature:hover,
+  .ecosystem-status:hover,
+  .ecosystem-release:hover { transform:none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior:auto; }
+  .ecosystem-feature, .ecosystem-status, .ecosystem-release, .signal-card {
+    transition:none !important;
+  }
+  .ecosystem-feature:hover, .ecosystem-release:hover { transform:none !important; }
+}
