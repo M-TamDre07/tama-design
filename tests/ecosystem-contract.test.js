@@ -14,6 +14,10 @@ test('federated endpoint only reads the published LISO catalogue', () => {
   assert.match(api, /published:\s*'eq\.true'/);
   assert.match(api, /software_catalog/);
   assert.match(api, /data\.software/);
+  assert.match(api, /source: 'canonical-static'/);
+  assert.match(api, /source: 'database-mirror'/);
+  assert.ok(api.indexOf('fetchStaticCatalog()') < api.indexOf('fetchSupabaseCatalog()'),
+    'The canonical published JSON must be tried before its Supabase mirror.');
   assert.match(api, /readPublicTable\('ecosystem_profile'/);
   assert.match(api, /readPublicTable\('ecosystem_recognitions'/);
   assert.match(api, /config\.publishableKey/);
@@ -32,6 +36,10 @@ test('Tama homepage uses the official LISO brand asset and live ecosystem data',
   assert.match(script, /renderRecognition/);
   assert.match(script, /row\.isFeatured === true/);
   assert.match(script, /item\.year \|\| item\.achievement_year/);
+  assert.match(script, /CANONICAL LISO CATALOG/);
+  assert.match(script, /DATABASE MIRROR FALLBACK/);
+  assert.match(script, /CATALOG TEMPORARILY UNAVAILABLE/);
+  assert.match(script, /renderEcosystemProjects\(\[\], 'unavailable'\)/);
 });
 
 test('motion remains progressive and supports reduced-motion preferences', () => {
