@@ -166,8 +166,9 @@ function applyProfile(config = {}) {
     return url ? '<a href="' + escapeHtml(url) + '" target="_blank" rel="noopener noreferrer">' +
       label + ' <span aria-hidden="true">↗</span></a>' : '';
   }).join('');
-  const title = config.studioName || 'Tama Andrea';
-  document.title = title + ' — Technology, Digital & Computing';
+  // Keep the public personal-brand identity stable; legacy studio configuration
+  // must not rename the personal technology homepage.
+  document.title = 'Tama Andrea — Personal Technology & Digital Exploration';
   const desc = config.heroDescription || 'Personal technology platform by Tama Andrea.';
   const meta = $('meta[name="description"]');
   if (meta) meta.setAttribute('content', desc.slice(0, 300));
