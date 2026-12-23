@@ -78,6 +78,67 @@ function renderExperiments(items) {
   }).join('');
 }
 
+
+function renderEcosystemProjects(items, source) {
+  const host = $('#ecosystemProjectList');
+  const sourceLabel = $('#ecosystemSource');
+  if (!host || !Array.isArray(items) || !items.length) return;
+
+  const statusLabel = (status) => {
+    if (status === 'released') return { text: 'STABLE RELEASE', className: 'is-stable' };
+    if (status === 'testing') return { text: 'IN DEVELOPMENT', className: 'is-development' };
+    if (status === 'planned') return { text: 'PLANNED', className: 'is-planned' };
+    return { text: 'ARCHIVED', className: 'is-archived' };
+  };
+  const absoluteLisoUrl = (value) => {
+    const url = safeUrl(value);
+    if (!url) return '';
+    try { return new URL(url, 'https://linux-software-lab.vercel.app').href; } catch (_) { return ''; }
+  };
+
+  host.innerHTML = items.slice(0, 4).map((item) => {
+    const state = statusLabel(item.status);
+    const detail = absoluteLisoUrl(item.detailUrl || item.detail_url);
+    const release = absoluteLisoUrl(item.releaseUrl || item.release_url);
+    const sourceUrl = absoluteLisoUrl(item.sourceUrl || item.source_url);
+    const links = [
+      detail ? '<a href="' + escapeHtml(detail) + '">Project details ↗</a>' : '',
+      release ? '<a href="' + escapeHtml(release) + '">Release ↗</a>' : '',
+      sourceUrl ? '<a href="' + escapeHtml(sourceUrl) + '" target="_blank" rel="noopener noreferrer">Source ↗</a>' : ''
+    ].filter(Boolean);
+    return '<article class="ecosystem-release">' +
+      '<div><span class="release-state ' + state.className + '">' + state.text + '</span>' +
+      '<span class="release-version">' + escapeHtml(String(item.name || 'PROJECT').toUpperCase()) +
+      (item.version ? ' / ' + escapeHtml(item.version) : '') + '</span></div>' +
+      '<strong>' + escapeHtml(item.summary || item.name || 'Linux software project') + '</strong>' +
+      '<p>' + escapeHtml(item.platforms && item.platforms.length ? item.platforms.join(' · ') : (item.description || 'Dokumentasi dan status proyek tersedia di LISO LAB.').slice(0, 180)) + '</p>' +
+      (links.length ? '<div class="ecosystem-project-links">' + links.join('') + '</div>' : '') +
+      '</article>';
+  }).join('');
+
+  if (sourceLabel) {
+    sourceLabel.textContent = source === 'supabase'
+      ? 'SUPABASE LIVE MIRROR'
+      : source === 'static-json'
+        ? 'STATIC CATALOG FALLBACK'
+        : 'CATALOG UNAVAILABLE';
+  }
+}
+
+function renderRecognition(recognitions) {
+  const card = $('#recognitionProof');
+  if (!card || !Array.isArray(recognitions) || !recognitions.length) return;
+  const item = recognitions.find((row) => row.is_featured) || recognitions[0];
+  const title = card.querySelector('h3');
+  const description = card.querySelector('p');
+  const label = card.querySelector('.proof-card-index');
+  const note = card.querySelector('.proof-card-note');
+  if (title) title.textContent = item.title || title.textContent;
+  if (description) description.textContent = [item.issuer, item.level, item.category].filter(Boolean).join(' · ') + (item.description ? ' — ' + item.description : '');
+  if (label) label.textContent = '03 / RECOGNITION · ' + String(item.achievement_year || 'SELECTED').toUpperCase();
+  if (note) note.textContent = item.evidence_url ? 'Evidence available' : 'Recognition recorded';
+}
+
 function applyProfile(config = {}) {
   setText('#heroEyebrow', config.tagline || 'PERSONAL TECHNOLOGY / INDONESIA');
   setText('#heroTitle', config.heroTitleStart && config.heroTitleAccent
@@ -127,96 +188,84 @@ function initializeNavigation() {
 
 function initializeMotion() {
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (reduced) return;
-
-  // GSAP + ScrollTrigger: split visible headings into words and reveal them on scroll.
-  if (window.gsap && window.ScrollTrigger) {
-    const gsap = window.gsap;
-    gsap.registerPlugin(window.ScrollTrigger);
-    $$('[data-word-reveal]').forEach((heading) => {
-      if (heading.dataset.revealReady === 'true') return;
-      const words = heading.textContent.trim().split(/\s+/);
-      heading.textContent = '';
-      words.forEach((word, index) => {
-        const span = document.createElement('span');
-        span.className = 'hero-word';
-        span.textContent = word + (index === words.length - 1 ? '' : ' ');
-        heading.appendChild(span);
-      });
-      heading.dataset.revealReady = 'true';
-      gsap.fromTo(heading.querySelectorAll('.hero-word'), {
-        yPercent: 115,
-        opacity: 0,
-        rotate: 2
-      }, {
-        yPercent: 0,
-        opacity: 1,
-        rotate: 0,
-        duration: 0.7,
-        stagger: 0.055,
-        ease: 'power3.out',
-        scrollTrigger: { trigger: heading, start: 'top 86%', once: true }
-      });
-    });
-    gsap.fromTo('.hero-copy > *', { y: 18, opacity: 0 }, {
-      y: 0, opacity: 1, duration: 0.65, stagger: 0.1, ease: 'power2.out', delay: 0.08
-    });
-    gsap.fromTo('[data-float-card]', { y: 28, rotate: 0, opacity: 0 }, {
-      y: 0, opacity: 1, rotate: (index) => index === 1 ? 4 : index === 2 ? -2 : -4,
-      duration: 0.75, stagger: 0.14, ease: 'back.out(1.5)', delay: 0.25
-    });
+  const selector = [
+    '.hero-copy > *', '.hero-art-grid > *', '.intro-grid > *',
+    '.topic-card', '.content-card', '.ecosystem-feature',
+    '.ecosystem-status', '.proof-card', '.connect-panel'
+  ].join(',');
+  const targets = $(selector);
+  if (reduced || !('IntersectionObserver' in window)) {
+    targets.forEach((node) => node.classList.add('is-visible'));
+    return;
   }
 
-  // Lenis smooth scrolling, linked to GSAP's ticker when both libraries are present.
-  if (window.Lenis) {
-    const lenis = new window.Lenis({ autoRaf: !window.gsap, anchors: true, smoothWheel: true });
-    window.__tamaLenis = lenis;
-    if (window.gsap && window.ScrollTrigger) {
-      lenis.on('scroll', window.ScrollTrigger.update);
-      window.gsap.ticker.add((time) => lenis.raf(time * 1000));
-      window.gsap.ticker.lagSmoothing(0);
-    }
-  }
+  document.body.classList.add('motion-enabled');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (!entry.isIntersecting) return;
+      entry.target.classList.add('is-visible');
+      observer.unobserve(entry.target);
+    });
+  }, { threshold: 0.12, rootMargin: '0px 0px -7% 0px' });
 
-  // Motion One / Motion JavaScript API: reveal dynamically rendered cards and micro-interactions.
-  import('https://cdn.jsdelivr.net/npm/motion@15.0.2/+esm')
-    .then(({ animate, inView }) => {
-      $$('[data-motion-card]').forEach((card) => {
-        inView(card, () => {
-          animate(card, { opacity: [0, 1], y: [18, 0] }, {
-            duration: 0.55, easing: [0.22, 1, 0.36, 1]
-          });
-        }, { amount: 0.15, once: true });
-        card.addEventListener('pointerenter', () => {
-          animate(card, { y: -5, boxShadow: '9px 9px 0 #151515' }, { duration: 0.18 });
-        });
-        card.addEventListener('pointerleave', () => {
-          animate(card, { y: 0, boxShadow: '4px 4px 0 #151515' }, { duration: 0.18 });
-        });
+  targets.forEach((node, index) => {
+    node.classList.add('motion-item');
+    node.style.setProperty('--motion-order', String(index % 4));
+    observer.observe(node);
+  });
+
+  // A small tilt follows the pointer only on fine-pointer devices.
+  if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    $('.topic-card, .content-card, .proof-card').forEach((card) => {
+      card.addEventListener('pointermove', (event) => {
+        const bounds = card.getBoundingClientRect();
+        const x = (event.clientX - bounds.left) / bounds.width - 0.5;
+        const y = (event.clientY - bounds.top) / bounds.height - 0.5;
+        card.style.setProperty('--tilt-x', (y * -1.6).toFixed(2) + 'deg');
+        card.style.setProperty('--tilt-y', (x * 1.8).toFixed(2) + 'deg');
       });
-    })
-    .catch((error) => console.warn('Motion enhancement unavailable; base layout remains active.', error));
+      card.addEventListener('pointerleave', () => {
+        card.style.setProperty('--tilt-x', '0deg');
+        card.style.setProperty('--tilt-y', '0deg');
+      });
+    });
+  }
 }
 
 async function loadDynamicContent() {
-  try {
-    const response = await fetch('/api/catalog?action=bootstrap&include=config,portfolio,news', {
-      headers: { Accept: 'application/json' },
-      cache: 'no-store'
-    });
+  const contentRequest = fetch('/api/catalog?action=bootstrap&include=config,portfolio,news', {
+    headers: { Accept: 'application/json' }, cache: 'no-store', credentials: 'same-origin'
+  }).then(async (response) => {
     if (!response.ok) throw new Error('Content endpoint returned ' + response.status);
-    const data = await response.json();
-    if (data.status !== 'ok') throw new Error(data.message || 'Content could not be loaded.');
+    return response.json();
+  });
+  const ecosystemRequest = fetch('/api/ecosystem?view=overview', {
+    headers: { Accept: 'application/json' }, cache: 'no-store', credentials: 'same-origin'
+  }).then(async (response) => {
+    if (!response.ok) throw new Error('Ecosystem endpoint returned ' + response.status);
+    return response.json();
+  });
+
+  const [contentResult, ecosystemResult] = await Promise.allSettled([contentRequest, ecosystemRequest]);
+  if (contentResult.status === 'fulfilled' && contentResult.value.status === 'ok') {
+    const data = contentResult.value;
     applyProfile(data.config || {});
     renderNotes(data.news || []);
     renderExperiments(data.portfolio || []);
-  } catch (error) {
-    console.warn('Dynamic content is temporarily unavailable.', error);
+  } else {
+    console.warn('Personal CMS content is temporarily unavailable.', contentResult.reason);
     renderNotes([]);
     renderExperiments([]);
   }
-}
 
+  if (ecosystemResult.status === 'fulfilled' && ecosystemResult.value.status === 'ok') {
+    const data = ecosystemResult.value;
+    renderEcosystemProjects(data.projects || [], data.meta && data.meta.catalogSource);
+    renderRecognition(data.recognitions || []);
+  } else {
+    console.warn('Cross-site ecosystem data is temporarily unavailable.', ecosystemResult.reason);
+  }
+}
 document.addEventListener('DOMContentLoaded', () => {
   const year = $('#currentYear');
   if (year) year.textContent = String(new Date().getFullYear());
