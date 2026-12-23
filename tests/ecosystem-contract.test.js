@@ -24,7 +24,7 @@ test('federated endpoint only reads the published LISO catalogue', () => {
   assert.match(api, /rest\('site_config'/);
   assert.match(api, /rest\('studio_achievements'/);
   assert.match(api, /brandVersion === 'personal-tech-v1'/);
-  assert.match(api, /achievement_year: item\.achieved_on/);
+  assert.match(api, /achievement_year: item\.achieved_on \?/);
   assert.match(api, /config\.publishableKey/);
   assert.match(api, /req\.method !== 'GET'/);
   assert.doesNotMatch(api, /method:\s*'POST'/);
