@@ -41,7 +41,8 @@ test('Tama homepage uses the official LISO brand asset and live ecosystem data',
   assert.match(script, /CANONICAL LISO CATALOG/);
   assert.match(script, /DATABASE MIRROR FALLBACK/);
   assert.match(script, /CATALOG TEMPORARILY UNAVAILABLE/);
-  assert.match(script, /renderEcosystemProjects\(\[\], 'unavailable'\)/);
+  assert.match(script, /PUBLISHED SNAPSHOT \/ API OFFLINE/);
+  assert.match(script, /markEcosystemUnavailable\(\)/);
 });
 
 test('motion remains progressive and supports reduced-motion preferences', () => {
