@@ -706,3 +706,11 @@ body { line-height: 1.62; }
   }
   .ecosystem-feature:hover, .ecosystem-release:hover { transform:none !important; }
 }
+
+.ecosystem-project-links {
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px 14px;
+  margin-top:11px;
+}
+.ecosystem-project-links a { font-weight:700; }
