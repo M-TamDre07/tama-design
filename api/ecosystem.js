@@ -1,6 +1,6 @@
 'use strict';
 
-const { sendJson, getSupabaseConfig, safeError } = require('./_lib/db');
+const { sendJson, getSupabaseConfig, rest, safeError } = require('./_lib/db');
 
 const LISO_SITE = 'https://linux-software-lab.vercel.app';
 const LISO_SUPABASE_URL = 'https://ttofugaqwthmvhvntdlc.supabase.co';
