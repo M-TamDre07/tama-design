@@ -21,6 +21,10 @@ test('federated endpoint only reads the published LISO catalogue', () => {
     'The canonical published JSON must be tried before its Supabase mirror.');
   assert.match(api, /readPublicTable\('ecosystem_profile'/);
   assert.match(api, /readPublicTable\('ecosystem_recognitions'/);
+  assert.match(api, /rest\('site_config'/);
+  assert.match(api, /rest\('studio_achievements'/);
+  assert.match(api, /brandVersion === 'personal-tech-v1'/);
+  assert.match(api, /achievement_year: item\.achieved_on \?/);
   assert.match(api, /config\.publishableKey/);
   assert.match(api, /req\.method !== 'GET'/);
   assert.doesNotMatch(api, /method:\s*'POST'/);
@@ -43,6 +47,22 @@ test('Tama homepage uses the official LISO brand asset and live ecosystem data',
   assert.match(script, /CATALOG TEMPORARILY UNAVAILABLE/);
   assert.match(script, /PUBLISHED SNAPSHOT \/ API OFFLINE/);
   assert.match(script, /markEcosystemUnavailable\(\)/);
+});
+
+test('public experiments can be published without a preview image', () => {
+  const catalog = read('api/catalog.js');
+  const renderer = read('js/personal-tech.js');
+  const start = catalog.indexOf('async function readPublicPortfolio');
+  const end = catalog.indexOf('async function readPublicAchievements', start);
+  const portfolioReader = catalog.slice(start, end);
+  assert.match(portfolioReader, /async function readPublicPortfolio/);
+  assert.doesNotMatch(portfolioReader, /\.filter\(item => item\.image_url\)/);
+  assert.match(renderer, /content-card-placeholder/);
+});
+
+test('LISO repository action has sufficient contrast on the blue feature card', () => {
+  const css = read('css/personal-tech.css');
+  assert.match(css, /\.ecosystem-actions \.button-plain[\s\S]*?color:\s*var\(--ink\)/);
 });
 
 test('motion remains progressive and supports reduced-motion preferences', () => {

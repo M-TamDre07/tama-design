@@ -359,7 +359,15 @@ button { font: inherit; }
   font: 9px var(--mono);
 }
 .ecosystem-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
-.ecosystem-actions .button-plain { border-color: white; }
+.ecosystem-actions .button-plain {
+  border-color: white;
+  background: var(--paper-2);
+  color: var(--ink);
+}
+.ecosystem-actions .button-plain:hover {
+  background: #ffffff;
+  color: var(--ink);
+}
 .ecosystem-status {
   display: flex;
   flex-direction: column;
