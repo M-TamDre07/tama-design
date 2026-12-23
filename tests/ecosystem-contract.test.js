@@ -16,7 +16,8 @@ test('federated endpoint only reads the published LISO catalogue', () => {
   assert.match(api, /data\.software/);
   assert.match(api, /source: 'canonical-static'/);
   assert.match(api, /source: 'database-mirror'/);
-  assert.ok(api.indexOf('fetchStaticCatalog()') < api.indexOf('fetchSupabaseCatalog()'),
+  const catalogResolver = api.slice(api.indexOf('async function getCatalog()'));
+  assert.ok(catalogResolver.indexOf('fetchStaticCatalog()') < catalogResolver.indexOf('fetchSupabaseCatalog()'),
     'The canonical published JSON must be tried before its Supabase mirror.');
   assert.match(api, /readPublicTable\('ecosystem_profile'/);
   assert.match(api, /readPublicTable\('ecosystem_recognitions'/);
