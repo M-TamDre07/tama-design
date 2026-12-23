@@ -405,7 +405,7 @@ $('#refreshBillingBtn').addEventListener('click',function(){loadDashboard().catc
 $('#logoutBtn').addEventListener('click',function(){client.auth.signOut().finally(function(){location.reload();});});
 fetch('/api/config',{headers:{Accept:'application/json'},cache:'no-store'}).then(function(r){return r.json().then(function(d){if(!r.ok||d.status!=='ok')throw new Error(d.message||'Konfigurasi Supabase belum tersedia.');return d;});}).then(function(cfg){
  if(!window.supabase||!window.supabase.createClient)throw new Error('Library Supabase gagal dimuat. Periksa koneksi internet, lalu muat ulang halaman.');
- client=window.supabase.createClient(cfg.url,cfg.publishableKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+ client=window.supabase.createClient(cfg.url,cfg.publishableKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false,storage:window.sessionStorage,storageKey:'tama-admin-session-v1'}});
  return client.auth.getSession();
 }).then(function(r){
  if(r&&r.data&&r.data.session){
