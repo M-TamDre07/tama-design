@@ -128,15 +128,15 @@ function renderEcosystemProjects(items, source) {
 function renderRecognition(recognitions) {
   const card = $('#recognitionProof');
   if (!card || !Array.isArray(recognitions) || !recognitions.length) return;
-  const item = recognitions.find((row) => row.is_featured) || recognitions[0];
+  const item = recognitions.find((row) => row.isFeatured === true || row.is_featured === true) || recognitions[0];
   const title = card.querySelector('h3');
   const description = card.querySelector('p');
   const label = card.querySelector('.proof-card-index');
   const note = card.querySelector('.proof-card-note');
   if (title) title.textContent = item.title || title.textContent;
   if (description) description.textContent = [item.issuer, item.level, item.category].filter(Boolean).join(' · ') + (item.description ? ' — ' + item.description : '');
-  if (label) label.textContent = '03 / RECOGNITION · ' + String(item.achievement_year || 'SELECTED').toUpperCase();
-  if (note) note.textContent = item.evidence_url ? 'Evidence available' : 'Recognition recorded';
+  if (label) label.textContent = '03 / RECOGNITION · ' + String(item.year || item.achievement_year || 'SELECTED').toUpperCase();
+  if (note) note.textContent = (item.evidenceUrl || item.evidence_url) ? 'Evidence available' : 'Recognition recorded';
 }
 
 function applyProfile(config = {}) {

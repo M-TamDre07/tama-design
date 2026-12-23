@@ -30,6 +30,8 @@ test('Tama homepage uses the official LISO brand asset and live ecosystem data',
   assert.match(script, /\/api\/ecosystem\?view=overview/);
   assert.match(script, /renderEcosystemProjects/);
   assert.match(script, /renderRecognition/);
+  assert.match(script, /row\.isFeatured === true/);
+  assert.match(script, /item\.year \|\| item\.achievement_year/);
 });
 
 test('motion remains progressive and supports reduced-motion preferences', () => {
