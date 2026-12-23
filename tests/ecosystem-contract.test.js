@@ -14,8 +14,9 @@ test('federated endpoint only reads the published LISO catalogue', () => {
   assert.match(api, /published:\s*'eq\.true'/);
   assert.match(api, /software_catalog/);
   assert.match(api, /data\.software/);
-  assert.match(api, /rest\('ecosystem_profile'/);
-  assert.match(api, /rest\('ecosystem_recognitions'/);
+  assert.match(api, /readPublicTable\('ecosystem_profile'/);
+  assert.match(api, /readPublicTable\('ecosystem_recognitions'/);
+  assert.match(api, /config\.publishableKey/);
   assert.match(api, /req\.method !== 'GET'/);
   assert.doesNotMatch(api, /method:\s*'POST'/);
 });
