@@ -82,7 +82,22 @@ function renderExperiments(items) {
 function renderEcosystemProjects(items, source) {
   const host = $('#ecosystemProjectList');
   const sourceLabel = $('#ecosystemSource');
-  if (!host || !Array.isArray(items) || !items.length) return;
+  if (!host) return;
+
+  if (sourceLabel) {
+    sourceLabel.textContent = source === 'canonical-static'
+      ? 'CANONICAL LISO CATALOG'
+      : source === 'database-mirror'
+        ? 'DATABASE MIRROR FALLBACK'
+        : 'CATALOG TEMPORARILY UNAVAILABLE';
+  }
+
+  if (!Array.isArray(items) || !items.length) {
+    host.innerHTML = '<div class="ecosystem-empty"><strong>Katalog proyek sedang tidak tersedia.</strong>' +
+      '<p>Status rilis terbaru tetap dapat diperiksa langsung di situs resmi LISO LAB.</p>' +
+      '<a href="https://linux-software-lab.vercel.app/software/">Buka katalog LISO LAB ↗</a></div>';
+    return;
+  }
 
   const statusLabel = (status) => {
     if (status === 'released') return { text: 'STABLE RELEASE', className: 'is-stable' };
@@ -115,14 +130,10 @@ function renderEcosystemProjects(items, source) {
       (links.length ? '<div class="ecosystem-project-links">' + links.join('') + '</div>' : '') +
       '</article>';
   }).join('');
-
-  if (sourceLabel) {
-    sourceLabel.textContent = source === 'supabase'
-      ? 'SUPABASE LIVE MIRROR'
-      : source === 'static-json'
-        ? 'STATIC CATALOG FALLBACK'
-        : 'CATALOG UNAVAILABLE';
-  }
+}
+function markEcosystemUnavailable() {
+  const sourceLabel = $('#ecosystemSource');
+  if (sourceLabel) sourceLabel.textContent = 'PUBLISHED SNAPSHOT / API OFFLINE';
 }
 
 function renderRecognition(recognitions) {
@@ -160,8 +171,9 @@ function applyProfile(config = {}) {
     return url ? '<a href="' + escapeHtml(url) + '" target="_blank" rel="noopener noreferrer">' +
       label + ' <span aria-hidden="true">↗</span></a>' : '';
   }).join('');
-  const title = config.studioName || 'Tama Andrea';
-  document.title = title + ' — Technology, Digital & Computing';
+  // Keep the public personal-brand identity stable; legacy studio configuration
+  // must not rename the personal technology homepage.
+  document.title = 'Tama Andrea — Personal Technology & Digital Exploration';
   const desc = config.heroDescription || 'Personal technology platform by Tama Andrea.';
   const meta = $('meta[name="description"]');
   if (meta) meta.setAttribute('content', desc.slice(0, 300));
@@ -264,6 +276,7 @@ async function loadDynamicContent() {
     renderRecognition(data.recognitions || []);
   } else {
     console.warn('Cross-site ecosystem data is temporarily unavailable.', ecosystemResult.reason);
+    markEcosystemUnavailable();
   }
 }
 document.addEventListener('DOMContentLoaded', () => {

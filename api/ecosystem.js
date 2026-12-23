@@ -108,11 +108,14 @@ async function fetchStaticCatalog() {
 }
 
 async function getCatalog() {
+  // GitHub's committed public/data/software.json is the canonical catalogue.
+  // The Supabase table is a read-only mirror and is used only when the published
+  // static catalogue cannot be reached or fails its shape checks.
   try {
-    return { projects: await fetchSupabaseCatalog(), source: 'supabase' };
+    return { projects: await fetchStaticCatalog(), source: 'canonical-static' };
   } catch (_) {
     try {
-      return { projects: await fetchStaticCatalog(), source: 'static-json' };
+      return { projects: await fetchSupabaseCatalog(), source: 'database-mirror' };
     } catch (_) {
       return { projects: [], source: 'unavailable' };
     }
