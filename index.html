@@ -37,11 +37,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://unpkg.com/lenis@1.3.30/dist/lenis.css">
   <link rel="stylesheet" href="/css/personal-tech.css">
-  <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js" defer></script>
-  <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/ScrollTrigger.min.js" defer></script>
-  <script src="https://unpkg.com/lenis@1.3.30/dist/lenis.min.js" defer></script>
   <script type="module" src="/js/personal-tech.js"></script>
 </head>
 <body>
@@ -64,7 +60,7 @@
       <section class="hero section-wrap" aria-labelledby="heroTitle">
         <div class="hero-copy">
           <div class="eyebrow"><span class="status-dot"></span><span id="heroEyebrow">PERSONAL TECHNOLOGY / INDONESIA</span></div>
-          <h1 id="heroTitle" data-word-reveal>Exploring the digital world, one idea at a time.</h1>
+          <h1 id="heroTitle">Exploring the digital world, one idea at a time.</h1>
           <p class="hero-lede" id="heroDescription">Hi, saya Tama Andrea. Saya mengeksplorasi komputer, Linux, jaringan, teknologi digital, dan AI—lalu mendokumentasikan hal yang saya pelajari, uji, dan temukan.</p>
           <div class="hero-actions"><a class="button button-primary" href="#explore">Explore topics <span aria-hidden="true">↘</span></a><a class="button button-plain" href="#notes">Read my notes <span aria-hidden="true">↗</span></a></div>
           <div class="hero-meta"><span>CURIOUS BY NATURE</span><span>BUILDING KNOWLEDGE IN PUBLIC</span></div>
@@ -83,7 +79,7 @@
       </section>
       <section class="intro-section section-wrap" id="about" aria-labelledby="aboutTitle">
         <div class="section-index"><span>01</span><span>ABOUT</span></div>
-        <div class="intro-grid"><h2 id="aboutTitle" data-word-reveal>Belajar, mencoba, lalu membagikan.</h2><div class="intro-copy"><p id="aboutDescription">Saya percaya teknologi paling menarik ketika kita tidak hanya menggunakannya, tetapi juga memahami cara kerjanya. Website ini menjadi ruang untuk mencatat proses belajar, berbagi temuan, dan mengarsipkan eksperimen digital.</p><a class="text-link" href="#connect">More about this space <span aria-hidden="true">↗</span></a></div></div>
+        <div class="intro-grid"><h2 id="aboutTitle">Belajar, mencoba, lalu membagikan.</h2><div class="intro-copy"><p id="aboutDescription">Saya percaya teknologi paling menarik ketika kita tidak hanya menggunakannya, tetapi juga memahami cara kerjanya. Website ini menjadi ruang untuk mencatat proses belajar, berbagi temuan, dan mengarsipkan eksperimen digital.</p><a class="text-link" href="#connect">More about this space <span aria-hidden="true">↗</span></a></div></div>
       </section>
       <section class="explore-section section-wrap" id="explore" aria-labelledby="exploreTitle">
         <div class="section-heading"><div class="section-index"><span>02</span><span>AREAS OF INTEREST</span></div><div class="heading-row"><h2 id="exploreTitle">What I explore<span class="blue-period">.</span></h2><p>Topiknya luas. Benang merahnya tetap teknologi.</p></div></div>
@@ -102,7 +98,7 @@
         </div>
         <div class="ecosystem-panel">
           <article class="ecosystem-feature">
-            <div class="ecosystem-feature-top"><span class="ecosystem-mark" aria-hidden="true">LISO</span><span>FLAGSHIP PROJECT / 01</span></div>
+            <div class="ecosystem-feature-top"><span class="ecosystem-mark"><img src="/assets/images/brand/liso-lab.svg" alt="Logo LISO LAB" width="52" height="52" loading="lazy" decoding="async"></span><span>FLAGSHIP PROJECT / 01</span></div>
             <div class="ecosystem-feature-copy">
               <span class="ecosystem-kicker">LINUX SOFTWARE LAB</span>
               <h3>LISO LAB<span class="blue-period">.</span></h3>
@@ -112,7 +108,8 @@
             </div>
           </article>
           <aside class="ecosystem-status" aria-label="Status proyek di LISO LAB">
-            <div class="ecosystem-status-head"><span>INSIDE THE LAB</span><span>LIVE PROJECTS</span></div>
+            <div class="ecosystem-status-head"><span>INSIDE THE LAB</span><span id="ecosystemSource">LIVE CATALOG / READ-ONLY</span></div>
+            <div class="ecosystem-project-list" id="ecosystemProjectList" aria-live="polite">
             <article class="ecosystem-release">
               <div><span class="release-state is-stable">STABLE</span><span class="release-version">SOROT / 1.0.23</span></div>
               <strong>Teleprompter desktop Linux</strong>
@@ -125,6 +122,7 @@
               <p>Pratinjau pengembangan; belum diposisikan sebagai rilis stabil.</p>
               <a href="https://linux-software-lab.vercel.app/software/paketscope.html">Project status ↗</a>
             </article>
+          </div>
             <div class="ecosystem-status-foot"><span>WEB LAUNCHER</span><a href="https://linux-software-lab.vercel.app/launcher/">Open launcher preview ↗</a></div>
           </aside>
         </div>
@@ -153,7 +151,7 @@
             <p>Teleprompter desktop Linux yang telah dirilis pada kanal stable, disertai artefak unduhan dan checksum untuk verifikasi.</p>
             <a href="https://linux-software-lab.vercel.app/software/sorot.html#downloads">Release &amp; compatibility notes ↗</a>
           </article>
-          <article class="proof-card proof-card-recognition">
+          <article class="proof-card proof-card-recognition" id="recognitionProof">
             <span class="proof-card-index">03 / RECOGNITION · 2025</span>
             <h3>Juara 3 — Desain Poster Islami</h3>
             <p>APPM XVIII · FOSAR Lampung Selatan. Penghargaan tingkat kabupaten untuk karya desain poster.</p>
