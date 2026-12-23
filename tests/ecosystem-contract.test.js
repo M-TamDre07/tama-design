@@ -37,6 +37,7 @@ test('Tama homepage uses the official LISO brand asset and live ecosystem data',
   assert.match(script, /renderRecognition/);
   assert.match(script, /row\.isFeatured === true/);
   assert.match(script, /item\.year \|\| item\.achievement_year/);
+  assert.match(html, /PUBLISHED SNAPSHOT \/ SYNCING/);
   assert.match(script, /CANONICAL LISO CATALOG/);
   assert.match(script, /DATABASE MIRROR FALLBACK/);
   assert.match(script, /CATALOG TEMPORARILY UNAVAILABLE/);
