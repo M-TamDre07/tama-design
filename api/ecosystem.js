@@ -1,6 +1,6 @@
 'use strict';
 
-const { sendJson, rest, safeError } = require('./_lib/db');
+const { sendJson, getSupabaseConfig, safeError } = require('./_lib/db');
 
 const LISO_SITE = 'https://linux-software-lab.vercel.app';
 const LISO_SUPABASE_URL = 'https://ttofugaqwthmvhvntdlc.supabase.co';
@@ -119,26 +119,43 @@ async function getCatalog() {
   }
 }
 
+async function readPublicTable(table, query) {
+  const config = getSupabaseConfig();
+  const endpoint = new URL('/rest/v1/' + encodeURIComponent(table), config.url);
+  Object.entries(query || {}).forEach(([key, value]) => endpoint.searchParams.set(key, String(value)));
+  const response = await fetch(endpoint.href, {
+    method: 'GET',
+    headers: {
+      apikey: config.publishableKey,
+      Authorization: 'Bearer ' + config.publishableKey,
+      Accept: 'application/json'
+    },
+    credentials: 'omit',
+    redirect: 'error',
+    signal: AbortSignal.timeout(3500)
+  });
+  if (!response.ok) throw new Error('Public profile read failed (' + response.status + ').');
+  const payload = await response.json();
+  if (!Array.isArray(payload)) throw new Error('Public profile response is malformed.');
+  return payload;
+}
+
 async function getProfile() {
   let profile = publicProfileFallback();
   let recognitions = [];
   try {
     const [profiles, awards] = await Promise.all([
-      rest('ecosystem_profile', {
-        query: {
-          select: 'display_name,brand_name,headline,bio,website_url,brand_logo_url,github_url,instagram_url,tiktok_url',
-          profile_key: 'eq.primary',
-          is_public: 'eq.true',
-          limit: '1'
-        }
+      readPublicTable('ecosystem_profile', {
+        select: 'display_name,brand_name,headline,bio,website_url,brand_logo_url,github_url,instagram_url,tiktok_url',
+        profile_key: 'eq.primary',
+        is_public: 'eq.true',
+        limit: '1'
       }),
-      rest('ecosystem_recognitions', {
-        query: {
-          select: 'title,issuer,category,level,description,achievement_year,evidence_url,is_featured,sort_order',
-          status: 'eq.published',
-          order: 'is_featured.desc,sort_order.asc,achievement_year.desc',
-          limit: '12'
-        }
+      readPublicTable('ecosystem_recognitions', {
+        select: 'title,issuer,category,level,description,achievement_year,evidence_url,is_featured,sort_order',
+        status: 'eq.published',
+        order: 'is_featured.desc,sort_order.asc,achievement_year.desc',
+        limit: '12'
       })
     ]);
     if (Array.isArray(profiles) && profiles[0]) profile = profiles[0];
