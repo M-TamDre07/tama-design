@@ -208,6 +208,7 @@ button { font: inherit; }
 }
 .signal-card {
   position: relative;
+  inset: auto;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
