@@ -1,6 +1,6 @@
 'use strict';
 
-const { sendJson, getSupabaseConfig, safeError } = require('./_lib/db');
+const { sendJson, getSupabaseConfig, rest, safeError } = require('./_lib/db');
 
 const LISO_SITE = 'https://linux-software-lab.vercel.app';
 const LISO_SUPABASE_URL = 'https://ttofugaqwthmvhvntdlc.supabase.co';
@@ -145,27 +145,87 @@ async function readPublicTable(table, query) {
 
 async function getProfile() {
   let profile = publicProfileFallback();
-  let recognitions = [];
-  try {
-    const [profiles, awards] = await Promise.all([
-      readPublicTable('ecosystem_profile', {
-        select: 'display_name,brand_name,headline,bio,website_url,brand_logo_url,github_url,instagram_url,tiktok_url',
-        profile_key: 'eq.primary',
-        is_public: 'eq.true',
-        limit: '1'
-      }),
-      readPublicTable('ecosystem_recognitions', {
-        select: 'title,issuer,category,level,description,achievement_year,evidence_url,is_featured,sort_order',
+
+  // Profile edits in the admin panel are stored in site_config, which is
+  // intentionally inaccessible to browser roles. Read only the public-safe
+  // fields here using the server-side secret; never return the raw config.
+  const [profiles, configRows, cmsAwards, legacyAwards] = await Promise.all([
+    readPublicTable('ecosystem_profile', {
+      select: 'display_name,brand_name,headline,bio,website_url,brand_logo_url,github_url,instagram_url,tiktok_url',
+      profile_key: 'eq.primary',
+      is_public: 'eq.true',
+      limit: '1'
+    }).catch(() => []),
+    rest('site_config', {
+      query: { select: 'config', id: 'eq.default', limit: '1' }
+    }).catch(() => []),
+    // Published milestones from the editable admin CMS.
+    rest('studio_achievements', {
+      query: {
+        select: 'title,issuer,description,achieved_on,featured,sort_order',
         status: 'eq.published',
-        order: 'is_featured.desc,sort_order.asc,achievement_year.desc',
+        order: 'featured.desc,sort_order.asc,achieved_on.desc.nullslast',
         limit: '12'
-      })
-    ]);
-    if (Array.isArray(profiles) && profiles[0]) profile = profiles[0];
-    if (Array.isArray(awards)) recognitions = awards;
-  } catch (_) {
-    // Keep the public profile fallback; don't expose internal database errors cross-site.
+      }
+    }).catch(() => []),
+    // Keep older hand-curated recognition records available during migration.
+    readPublicTable('ecosystem_recognitions', {
+      select: 'title,issuer,category,level,description,achievement_year,evidence_url,is_featured,sort_order',
+      status: 'eq.published',
+      order: 'is_featured.desc,sort_order.asc,achievement_year.desc',
+      limit: '12'
+    }).catch(() => [])
+  ]);
+
+  if (Array.isArray(profiles) && profiles[0]) profile = profiles[0];
+
+  const configRow = Array.isArray(configRows) ? configRows[0] : null;
+  const config = configRow && configRow.config && typeof configRow.config === 'object'
+    ? configRow.config : null;
+  if (config && config.brandVersion === 'personal-tech-v1') {
+    profile = {
+      ...profile,
+      brand_name: cleanText(config.studioName, 120) || profile.brand_name,
+      headline: cleanText(config.tagline, 180) || profile.headline,
+      bio: cleanText(config.aboutDescription || config.heroDescription, 600) || profile.bio,
+      github_url: safeHttps(config.githubUrl) || profile.github_url,
+      instagram_url: safeHttps(config.instagramUrl) || profile.instagram_url,
+      tiktok_url: safeHttps(config.tiktokUrl) || profile.tiktok_url
+    };
   }
+
+  const adminRecognitions = (Array.isArray(cmsAwards) ? cmsAwards : []).map((item) => ({
+    title: cleanText(item.title, 180),
+    issuer: cleanText(item.issuer, 180),
+    category: 'Milestone',
+    level: '',
+    description: cleanText(item.description, 280),
+    achievement_year: item.achieved_on ? (Number(String(item.achieved_on).slice(0, 4)) || null) : null,
+    evidence_url: '',
+    is_featured: item.featured === true,
+    sort_order: Number(item.sort_order) || 0
+  })).filter((item) => item.title && item.issuer);
+
+  const legacyRecognitions = (Array.isArray(legacyAwards) ? legacyAwards : []).map((item) => ({
+    title: cleanText(item.title, 180),
+    issuer: cleanText(item.issuer, 180),
+    category: cleanText(item.category, 100),
+    level: cleanText(item.level, 60),
+    description: cleanText(item.description, 280),
+    achievement_year: Number(item.achievement_year) || null,
+    evidence_url: safeHttps(item.evidence_url),
+    is_featured: item.is_featured === true,
+    sort_order: Number(item.sort_order) || 0
+  })).filter((item) => item.title && item.issuer);
+
+  const seen = new Set();
+  const recognitions = [...adminRecognitions, ...legacyRecognitions].filter((item) => {
+    const key = (item.title + '|' + item.issuer).toLocaleLowerCase('id');
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  }).slice(0, 12);
+
   return {
     profile: {
       displayName: cleanText(profile.display_name, 120),
@@ -178,15 +238,15 @@ async function getProfile() {
       instagramUrl: safeHttps(profile.instagram_url),
       tiktokUrl: safeHttps(profile.tiktok_url)
     },
-    recognitions: recognitions.map((row) => ({
-      title: cleanText(row.title, 180),
-      issuer: cleanText(row.issuer, 180),
-      category: cleanText(row.category, 100),
-      level: cleanText(row.level, 60),
-      description: cleanText(row.description, 280),
-      year: Number(row.achievement_year) || null,
-      evidenceUrl: safeHttps(row.evidence_url),
-      isFeatured: row.is_featured === true
+    recognitions: recognitions.map((item) => ({
+      title: item.title,
+      issuer: item.issuer,
+      category: item.category,
+      level: item.level,
+      description: item.description,
+      year: item.achievement_year,
+      evidenceUrl: item.evidence_url,
+      isFeatured: item.is_featured
     }))
   };
 }

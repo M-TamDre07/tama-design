@@ -76,7 +76,7 @@ async function readPublicPortfolio(req) {
       service_slug: service ? service.slug : '',
       service_name: service ? service.name : ''
     };
-  }).filter(item => item.image_url);
+  });
   const serviceSlug = clean(req.query && req.query.service, 120);
   const serviceId = clean(req.query && req.query.serviceId, 64);
   const category = clean(req.query && req.query.category, 80).toLocaleLowerCase('id');
