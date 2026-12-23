@@ -193,7 +193,7 @@ function initializeMotion() {
     '.topic-card', '.content-card', '.ecosystem-feature',
     '.ecosystem-status', '.proof-card', '.connect-panel'
   ].join(',');
-  const targets = $(selector);
+  const targets = $$(selector);
   if (reduced || !('IntersectionObserver' in window)) {
     targets.forEach((node) => node.classList.add('is-visible'));
     return;
@@ -216,7 +216,7 @@ function initializeMotion() {
 
   // A small tilt follows the pointer only on fine-pointer devices.
   if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
-    $('.topic-card, .content-card, .proof-card').forEach((card) => {
+    $$('.topic-card, .content-card, .proof-card').forEach((card) => {
       card.addEventListener('pointermove', (event) => {
         const bounds = card.getBoundingClientRect();
         const x = (event.clientX - bounds.left) / bounds.width - 0.5;
