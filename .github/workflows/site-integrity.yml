@@ -65,6 +65,7 @@ jobs:
             supabase/migrations/20261103111938_admin_otp_session_hardening.sql
             supabase/migrations/20261222063102_add_admin_device_session_metadata.sql
             supabase/migrations/20261223024603_ecosystem_profile_and_recognitions.sql
+            supabase/migrations/20261223035916_admin_idle_session_timeout.sql
             assets/images/brand/liso-lab.svg
             docs/ECOSYSTEM_INTEGRATION.md
             tests/ecosystem-contract.test.js
@@ -95,7 +96,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          node --test tests/environment-contract.test.js tests/news-seo-contract.test.js tests/license-compute-integrity.test.js tests/ecosystem-contract.test.js
+          node --test tests/environment-contract.test.js tests/news-seo-contract.test.js tests/license-compute-integrity.test.js tests/ecosystem-contract.test.js tests/admin-security-contract.test.js
 
       - name: Check HTML references to local assets
         shell: python
@@ -162,6 +163,14 @@ jobs:
               if marker not in admin_otp:
                   print(f'Missing atomic admin OTP/session security marker: {marker}')
                   sys.exit(1)
+          idle = (root / 'supabase/migrations/20261223035916_admin_idle_session_timeout.sql').read_text(encoding='utf-8').lower()
+          for marker in ('admin_is_session_authorized', "interval '15 minutes'", 'last_seen_at', 'revoke all', 'grant execute', 'to service_role'):
+              if marker not in idle:
+                  print(f'Missing idle admin session control: {marker}')
+                  sys.exit(1)
+          if 'to anon' in idle or 'to authenticated' in idle:
+              print('Admin idle-session RPC must not be granted to browser roles.')
+              sys.exit(1)
           ecosystem = (root / 'supabase/migrations/20261223024603_ecosystem_profile_and_recognitions.sql').read_text(encoding='utf-8').lower()
           for marker in ('ecosystem_profile', 'ecosystem_recognitions', 'enable row level security', 'revoke all', 'grant select', 'to anon'):
               if marker not in ecosystem:
