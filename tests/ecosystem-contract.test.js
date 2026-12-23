@@ -1,0 +1,54 @@
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const root = path.resolve(__dirname, '..');
+const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
+
+test('federated endpoint only reads the published LISO catalogue', () => {
+  const api = read('api/ecosystem.js');
+  assert.match(api, /ALLOWED_ORIGINS\s*=\s*new Set\(\[LISO_SITE\]\)/);
+  assert.match(api, /published:\s*'eq\.true'/);
+  assert.match(api, /software_catalog/);
+  assert.match(api, /data\.software/);
+  assert.match(api, /rest\('ecosystem_profile'/);
+  assert.match(api, /rest\('ecosystem_recognitions'/);
+  assert.match(api, /req\.method !== 'GET'/);
+  assert.doesNotMatch(api, /method:\s*'POST'/);
+});
+
+test('Tama homepage uses the official LISO brand asset and live ecosystem data', () => {
+  const html = read('index.html');
+  const script = read('js/personal-tech.js');
+  assert.match(html, /assets\/images\/brand\/liso-lab\.svg/);
+  assert.match(html, /id="ecosystemProjectList"/);
+  assert.match(html, /id="recognitionProof"/);
+  assert.match(script, /\/api\/ecosystem\?view=overview/);
+  assert.match(script, /renderEcosystemProjects/);
+  assert.match(script, /renderRecognition/);
+});
+
+test('motion remains progressive and supports reduced-motion preferences', () => {
+  const script = read('js/personal-tech.js');
+  const css = read('css/personal-tech.css');
+  assert.match(script, /const targets = \$\$\(selector\)/);
+  assert.match(script, /IntersectionObserver/);
+  assert.match(css, /\.motion-enabled \.motion-item/);
+  assert.match(css, /prefers-reduced-motion/);
+});
+
+test('public ecosystem tables are read-only for anonymous visitors', () => {
+  const migration = read('supabase/migrations/20261223024603_ecosystem_profile_and_recognitions.sql').toLowerCase();
+  for (const marker of [
+    'enable row level security',
+    'revoke all on table public.ecosystem_profile',
+    'revoke all on table public.ecosystem_recognitions',
+    'grant select on table public.ecosystem_profile to anon',
+    'grant select on table public.ecosystem_recognitions to anon',
+    "using (is_public is true)",
+    "using (status = 'published')"
+  ]) assert.ok(migration.includes(marker), 'Missing migration guard: ' + marker);
+});
