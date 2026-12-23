@@ -171,6 +171,15 @@ async function getProfile() {
   };
 }
 
+function sendPublicJson(res, payload) {
+  res.statusCode = 200;
+  res.setHeader('Content-Type', 'application/json; charset=utf-8');
+  res.setHeader('Cache-Control', CACHE_CONTROL);
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('Vary', 'Origin');
+  res.end(JSON.stringify(payload));
+}
+
 module.exports = async function ecosystemHandler(req, res) {
   applyCors(req, res);
   if (req.method === 'OPTIONS') {
@@ -199,7 +208,7 @@ module.exports = async function ecosystemHandler(req, res) {
       payload.projects = catalog.projects;
       payload.meta = { catalogSource: catalog.source, projectCount: catalog.projects.length };
     }
-    return sendJson(res, 200, payload);
+    return sendPublicJson(res, payload);
   } catch (error) {
     return safeError(res, error, 'api/ecosystem', req);
   }
