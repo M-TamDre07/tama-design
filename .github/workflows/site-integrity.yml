@@ -47,6 +47,7 @@ jobs:
             api/admin.js
             api/admin-otp.js
             api/catalog.js
+            api/ecosystem.js
             api/news-page.js
             api/news-sitemap.js
             api/_lib/db.js
@@ -63,6 +64,10 @@ jobs:
             supabase/migrations/20261103105315_admin_transaction_atomicity.sql
             supabase/migrations/20261103111938_admin_otp_session_hardening.sql
             supabase/migrations/20261222063102_add_admin_device_session_metadata.sql
+            supabase/migrations/20261223024603_ecosystem_profile_and_recognitions.sql
+            assets/images/brand/liso-lab.svg
+            docs/ECOSYSTEM_INTEGRATION.md
+            tests/ecosystem-contract.test.js
             js/messages.js
             docs/SUPABASE_SETUP.md
             docs/ENVIRONMENT_VARIABLES.md
@@ -90,7 +95,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          node --test tests/environment-contract.test.js tests/news-seo-contract.test.js tests/license-compute-integrity.test.js
+          node --test tests/environment-contract.test.js tests/news-seo-contract.test.js tests/license-compute-integrity.test.js tests/ecosystem-contract.test.js
 
       - name: Check HTML references to local assets
         shell: python
@@ -156,6 +161,11 @@ jobs:
           for marker in ('admin_store_otp_challenge', 'admin_consume_otp_challenge', 'admin_is_session_authorized', 'auth.sessions', 'security definer', 'set search_path = pg_catalog, public', 'revoke all', 'grant execute'):
               if marker not in admin_otp:
                   print(f'Missing atomic admin OTP/session security marker: {marker}')
+                  sys.exit(1)
+          ecosystem = (root / 'supabase/migrations/20261223024603_ecosystem_profile_and_recognitions.sql').read_text(encoding='utf-8').lower()
+          for marker in ('ecosystem_profile', 'ecosystem_recognitions', 'enable row level security', 'revoke all', 'grant select', 'to anon'):
+              if marker not in ecosystem:
+                  print(f'Missing ecosystem data boundary marker: {marker}')
                   sys.exit(1)
           print('Vercel JSON and database migration checks passed.')
 
