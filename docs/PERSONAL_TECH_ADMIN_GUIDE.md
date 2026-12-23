@@ -112,7 +112,7 @@ The LISO product catalogue is owned separately by the LISO LAB repository. Add o
 ## Security controls updated (23 December 2026)
 
 - Supabase Auth still owns email/password sign-in. The existing Telegram OTP remains the second application-level verification step; credentials and bot settings are not reset by the maintenance.
-- The browser SDK stores its short-lived auth session in `sessionStorage`, scoped to the current tab, with URL-fragment session detection disabled. Closing the tab removes that browser-side copy; server-side revocation and the Supabase Auth session record remain authoritative.
+- The browser SDK stores its short-lived auth session in `sessionStorage`, scoped to the current tab, with URL-fragment session detection disabled. Browsers can restore some tab state, so tab closure is not treated as a logout guarantee; the server-side 15-minute idle timeout, 12-hour absolute expiry, revocation flag, and live Supabase Auth session check remain authoritative.
 - The server verifies the live Supabase `auth.sessions` row and the OTP-session row on every protected admin API request.
 - Admin OTP sessions now have a **15-minute idle timeout** and retain the existing **12-hour absolute maximum lifetime**. Activity updates `last_seen_at`; expired or idle sessions are revoked server-side and require sign-in plus Telegram OTP again.
 - The Supabase browser SDK is version-pinned and uses Subresource Integrity (SRI), so a changed CDN response is rejected by the browser.
