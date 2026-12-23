@@ -52,8 +52,11 @@ test('Tama homepage uses the official LISO brand asset and live ecosystem data',
 test('public experiments can be published without a preview image', () => {
   const catalog = read('api/catalog.js');
   const renderer = read('js/personal-tech.js');
-  assert.match(catalog, /async function readPublicPortfolio/);
-  assert.doesNotMatch(catalog, /\.filter\(item => item\.image_url\)/);
+  const start = catalog.indexOf('async function readPublicPortfolio');
+  const end = catalog.indexOf('async function readPublicAchievements', start);
+  const portfolioReader = catalog.slice(start, end);
+  assert.match(portfolioReader, /async function readPublicPortfolio/);
+  assert.doesNotMatch(portfolioReader, /\.filter\(item => item\.image_url\)/);
   assert.match(renderer, /content-card-placeholder/);
 });
 
