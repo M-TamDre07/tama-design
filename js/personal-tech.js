@@ -131,6 +131,11 @@ function renderEcosystemProjects(items, source) {
       '</article>';
   }).join('');
 }
+function markEcosystemUnavailable() {
+  const sourceLabel = $('#ecosystemSource');
+  if (sourceLabel) sourceLabel.textContent = 'PUBLISHED SNAPSHOT / API OFFLINE';
+}
+
 function renderRecognition(recognitions) {
   const card = $('#recognitionProof');
   if (!card || !Array.isArray(recognitions) || !recognitions.length) return;
@@ -271,7 +276,7 @@ async function loadDynamicContent() {
     renderRecognition(data.recognitions || []);
   } else {
     console.warn('Cross-site ecosystem data is temporarily unavailable.', ecosystemResult.reason);
-    renderEcosystemProjects([], 'unavailable');
+    markEcosystemUnavailable();
   }
 }
 document.addEventListener('DOMContentLoaded', () => {
