@@ -96,3 +96,14 @@ Use Milestones for meaningful learning or community milestones. Only upload cert
 ## 8. Retiring legacy content
 
 The old studio content is hidden with reversible status changes. Do not delete the database tables or audit records as part of routine editorial changes. Keep authentication, Storage buckets, RLS policies, and audit history intact.
+
+## 9. Database publishing and cross-site profile
+
+The admin CMS writes to the Tama Andrea Supabase project. Public visibility is controlled by each content type:
+- **Profile & Homepage:** saves `site_config` with the `personal-tech-v1` marker. The public-safe profile fields are reflected by the read-only ecosystem API used by LISO LAB.
+- **Experiments:** saves `studio_portfolio`; only rows with **Tampilkan di website** enabled appear publicly. Preview images are optional.
+- **Notes & Articles:** saves `studio_news`; only items with status **Published** appear in Latest notes and their `/notes/{slug}` page.
+- **Milestones:** saves `studio_achievements`; only Published items appear in the public recognition card and are shared with LISO LAB. Publishing requires a public, ready media asset.
+- **Media Library:** stores upload metadata in `studio_media_assets` and image bytes in Supabase Storage. Only public, ready media assets may be used as public covers/evidence.
+
+The LISO product catalogue is owned separately by the LISO LAB repository. Add or update software in LISO's canonical `public/data/software.json`; Tama reads that catalogue but does not edit LISO releases from its admin panel. Layout, topic cards, typography, and decorative hero artwork remain part of the website design rather than CMS records.
