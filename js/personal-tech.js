@@ -271,6 +271,7 @@ async function loadDynamicContent() {
     renderRecognition(data.recognitions || []);
   } else {
     console.warn('Cross-site ecosystem data is temporarily unavailable.', ecosystemResult.reason);
+    renderEcosystemProjects([], 'unavailable');
   }
 }
 document.addEventListener('DOMContentLoaded', () => {
