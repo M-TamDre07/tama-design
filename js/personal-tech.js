@@ -82,7 +82,22 @@ function renderExperiments(items) {
 function renderEcosystemProjects(items, source) {
   const host = $('#ecosystemProjectList');
   const sourceLabel = $('#ecosystemSource');
-  if (!host || !Array.isArray(items) || !items.length) return;
+  if (!host) return;
+
+  if (sourceLabel) {
+    sourceLabel.textContent = source === 'canonical-static'
+      ? 'CANONICAL LISO CATALOG'
+      : source === 'database-mirror'
+        ? 'DATABASE MIRROR FALLBACK'
+        : 'CATALOG TEMPORARILY UNAVAILABLE';
+  }
+
+  if (!Array.isArray(items) || !items.length) {
+    host.innerHTML = '<div class="ecosystem-empty"><strong>Katalog proyek sedang tidak tersedia.</strong>' +
+      '<p>Status rilis terbaru tetap dapat diperiksa langsung di situs resmi LISO LAB.</p>' +
+      '<a href="https://linux-software-lab.vercel.app/software/">Buka katalog LISO LAB ↗</a></div>';
+    return;
+  }
 
   const statusLabel = (status) => {
     if (status === 'released') return { text: 'STABLE RELEASE', className: 'is-stable' };
@@ -115,16 +130,7 @@ function renderEcosystemProjects(items, source) {
       (links.length ? '<div class="ecosystem-project-links">' + links.join('') + '</div>' : '') +
       '</article>';
   }).join('');
-
-  if (sourceLabel) {
-    sourceLabel.textContent = source === 'supabase'
-      ? 'SUPABASE LIVE MIRROR'
-      : source === 'static-json'
-        ? 'STATIC CATALOG FALLBACK'
-        : 'CATALOG UNAVAILABLE';
-  }
 }
-
 function renderRecognition(recognitions) {
   const card = $('#recognitionProof');
   if (!card || !Array.isArray(recognitions) || !recognitions.length) return;
