@@ -171,10 +171,11 @@ function applyProfile(config = {}) {
     return url ? '<a href="' + escapeHtml(url) + '" target="_blank" rel="noopener noreferrer">' +
       label + ' <span aria-hidden="true">↗</span></a>' : '';
   }).join('');
-  // Keep the public personal-brand identity stable; legacy studio configuration
-  // must not rename the personal technology homepage.
-  document.title = 'Tama Andrea — Personal Technology & Digital Exploration';
-  const desc = config.heroDescription || 'Personal technology platform by Tama Andrea.';
+  // Keep the restored studio identity stable while preserving the personal-technology focus.
+  document.title = 'Tama Andrea Studio — Technology, Digital & Computing';
+  const desc = config.heroDescription
+    ? 'Tama Andrea Studio — ' + config.heroDescription
+    : 'Tama Andrea Studio — personal technology, digital exploration, and independent projects.';
   const meta = $('meta[name="description"]');
   if (meta) meta.setAttribute('content', desc.slice(0, 300));
 }
