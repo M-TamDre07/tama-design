@@ -257,3 +257,40 @@ test('Vercel configuration serves the personal website and preserves private adm
   }
   assert.ok((config.redirects || []).some(item => item.source === '/servis.html' && item.destination === '/#explore'), 'retired studio service route should lead to the personal Explore section');
 });
+
+
+test('Tama Andrea Studio branding, card rhythm, skeleton loading, and sweep motion stay consistent', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const root = path.join(__dirname, '..');
+  const home = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  const controller = fs.readFileSync(path.join(root, 'js/personal-tech.js'), 'utf8');
+  const pageCss = fs.readFileSync(path.join(root, 'css/personal-tech.css'), 'utf8');
+  const sharedCss = fs.readFileSync(path.join(root, 'css/site-effects.css'), 'utf8');
+  const sharedJs = fs.readFileSync(path.join(root, 'js/site-effects.js'), 'utf8');
+
+  assert.match(home, /<title>Tama Andrea Studio — Technology, Digital & Computing<\/title>/);
+  assert.match(home, /<strong>Tama Andrea Studio<\/strong>/);
+  assert.match(home, /TAMA ANDREA STUDIO/);
+  assert.ok(home.includes('class="site-loading-skeleton"'));
+  assert.ok(home.includes('/css/site-effects.css'));
+  assert.ok(home.includes('/js/site-effects.js'));
+  assert.ok(controller.includes("document.title = 'Tama Andrea Studio — Technology, Digital & Computing'"));
+  assert.ok(pageCss.includes('grid-template-columns: repeat(2,minmax(0,1fr))'));
+  assert.ok(pageCss.includes('filter: blur(6px)'));
+  assert.ok(sharedCss.includes('site-loading-skeleton'));
+  assert.ok(sharedCss.includes('studioSkeletonSweep'));
+  assert.ok(sharedJs.includes("prefers-reduced-motion: reduce"));
+
+  const publicPages = [
+    'bantuan.html', 'berita.html', 'digital-works.html', 'index-live.html',
+    'info.html', 'karya.html', 'keluhan.html', 'layanan.html', 'offline.html',
+    'pesan.html', 'prestasi.html', 'privasi.html', 'servis.html', 'tentang.html'
+  ];
+  for (const relative of publicPages) {
+    const page = fs.readFileSync(path.join(root, relative), 'utf8');
+    assert.ok(page.includes('class="site-loading-skeleton"'), relative + ' needs the skeleton screen');
+    assert.ok(page.includes('/css/site-effects.css'), relative + ' needs shared motion styles');
+    assert.ok(page.includes('/js/site-effects.js'), relative + ' needs shared loading lifecycle');
+  }
+});
