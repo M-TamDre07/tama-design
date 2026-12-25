@@ -735,3 +735,15 @@ body { line-height: 1.62; }
 .brand-copy strong{font-size:14px;letter-spacing:-.045em}
 @media(max-width:420px){.brand{min-width:0;gap:8px}.brand-copy strong{font-size:12px}.brand-copy small{font-size:8px}}
 @media(prefers-reduced-motion:reduce){.motion-enabled .motion-item{opacity:1!important;transform:none!important;filter:none!important;transition:none!important}}
+
+
+/* Two-column card reading rhythm on desktop; single column on narrow screens. */
+@media(min-width:760px){
+  .topic-grid,.content-grid,.proof-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .topic-card:nth-child(even),.content-card:nth-child(even),.proof-card:nth-child(even){margin-top:22px}
+  .topic-card:nth-child(odd),.content-card:nth-child(odd),.proof-card:nth-child(odd){margin-bottom:4px}
+}
+@media(max-width:759px){
+  .topic-grid,.content-grid,.proof-grid{grid-template-columns:1fr}
+  .topic-card:nth-child(even),.content-card:nth-child(even),.proof-card:nth-child(even){margin-top:0}
+}
