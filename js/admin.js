@@ -1,6 +1,6 @@
 (function(){
 'use strict';
-var client=null, challengeId='', humanChallengeToken='', humanProof='', currentDeviceSessions=[], currentOrders=[], currentCustomers=[], currentSchedule=[], currentAudit=[], currentMessages=[], currentNotifications=[], currentErrorLogs=[], currentStudioServices=[], currentStudioReviews=[], currentSiteConfig={}, currentTransactions=[], currentReceipts=[], currentServiceNotes=[], currentOrderEvents=[], currentPortfolio=[], currentFaq=[], currentPaymentMethods=[], currentMediaAssets=[], currentAchievements=[], currentNews=[];
+var client=null,turnstileWidgetId=null, challengeId='', humanChallengeToken='', humanProof='', currentDeviceSessions=[], currentOrders=[], currentCustomers=[], currentSchedule=[], currentAudit=[], currentMessages=[], currentNotifications=[], currentErrorLogs=[], currentStudioServices=[], currentStudioReviews=[], currentSiteConfig={}, currentTransactions=[], currentReceipts=[], currentServiceNotes=[], currentOrderEvents=[], currentPortfolio=[], currentFaq=[], currentPaymentMethods=[], currentMediaAssets=[], currentAchievements=[], currentNews=[];
 var $=function(selector){return document.querySelector(selector);};
 function escapeHtml(value){return String(value==null?'':value).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function showStatus(element,message,type){element.textContent=message||'';element.className='status'+(type?' '+type:'');}
@@ -186,7 +186,7 @@ function loadDashboard(){
  });
 }
 function showDashboard(){ $('#authView').classList.add('hidden');$('#dashboardView').classList.remove('hidden');loadDashboard().catch(function(err){showStatus($('#dashboardStatus'),err.message,'error');});}
-function loadHumanChallenge(){humanProof='';$('#humanAnswer').value='';return fetch('/api/admin-human',{headers:{Accept:'application/json'},cache:'no-store'}).then(function(r){return r.json().then(function(d){if(!r.ok||d.status!=='ok')throw new Error(d.message||'Verifikasi tidak tersedia.');humanChallengeToken=d.challengeToken;$('#humanQuestion').textContent=d.question;});});}
+function loadHumanChallenge(){humanProof='';humanChallengeToken='';if(!window.turnstile)return Promise.reject(new Error('Cloudflare Turnstile belum termuat. Muat ulang halaman.'));var host=$('#humanChallengeWidget');if(!host)return Promise.reject(new Error('Wadah verifikasi tidak ditemukan.'));if(turnstileWidgetId!==null){window.turnstile.reset(turnstileWidgetId);return Promise.resolve();}turnstileWidgetId=window.turnstile.render(host,{sitekey:'0x4AAAAAAHJoic2ZIQ3XwtuQ',action:'admin_login',callback:function(token){humanChallengeToken=token;},'expired-callback':function(){humanChallengeToken='';},'error-callback':function(){humanChallengeToken='';showAuth('Verifikasi Cloudflare gagal dimuat. Periksa koneksi lalu ulangi.','error');}});return Promise.resolve();}
 function loadDeviceSessions(){showStatus($('#securityStatus'),'Memuat sesi perangkat…');return apiAdmin('security-sessions').then(function(d){currentDeviceSessions=d.sessions||[];renderDeviceSessions();showStatus($('#securityStatus'),d.schemaReady===false?'Skema pencatatan perangkat belum diterapkan ke Supabase.':'Data sesi perangkat diperbarui.',d.schemaReady===false?'':'ok');});}
 function renderDeviceSessions(){var body=$('#deviceSessionsBody');if(!body)return;body.innerHTML=currentDeviceSessions.map(function(s){var revoked=!!s.revokedAt;return '<tr data-device-session="'+escapeHtml(s.id)+'"><td>'+escapeHtml(s.deviceLabel)+'<small>'+escapeHtml(s.operatingSystem)+'</small></td><td>'+escapeHtml(s.browser)+'</td><td><code>'+escapeHtml(s.ipHash||'—')+'</code></td><td>'+escapeHtml(fmtDate(s.lastSeenAt||s.createdAt))+'</td><td>'+(revoked?'Dicabut':'Aktif')+'</td><td>'+(revoked?'—':'<button class="btn revoke-device-session" type="button">Cabut sesi</button>')+'</td></tr>';}).join('')||'<tr><td colspan="6">Belum ada catatan sesi perangkat. Login berikutnya akan tercatat.</td></tr>';}
 function adminOtpRequest(action,payload){
@@ -212,8 +212,9 @@ function requestTelegramOtp(){
 $('#loginForm').addEventListener('submit',function(e){
  e.preventDefault();if(!client){showAuth('Konfigurasi Supabase belum siap.','error');return;}
  if($('#humanTrap').value){showAuth('Permintaan tidak dapat diproses.','error');return;}
+ if(!humanChallengeToken){showAuth('Selesaikan verifikasi Cloudflare terlebih dahulu.','error');return;}
  var button=$('#loginBtn');button.disabled=true;showAuth('Memeriksa verifikasi…');
- fetch('/api/admin-human',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({challengeToken:humanChallengeToken,answer:$('#humanAnswer').value})})
+ fetch('/api/admin-human',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({turnstileToken:humanChallengeToken})})
  .then(function(r){return r.json().then(function(d){if(!r.ok||d.status!=='ok')throw new Error(d.message||'Verifikasi gagal.');humanProof=d.proof;return d;});})
  .then(function(){showAuth('Memeriksa akun admin…');return client.auth.signInWithPassword({email:$('#email').value.trim(),password:$('#password').value});})
  .then(function(r){if(r.error)throw r.error;return requestTelegramOtp();})
@@ -403,6 +404,7 @@ $('#transactionForm').addEventListener('submit',function(e){e.preventDefault();v
 $('#refreshBillingBtn').addEventListener('click',function(){loadDashboard().catch(function(err){showStatus($('#dashboardStatus'),err.message,'error');});});
 
 $('#logoutBtn').addEventListener('click',function(){client.auth.signOut().finally(function(){location.reload();});});
+loadHumanChallenge().catch(function(err){showAuth(err.message||'Verifikasi Cloudflare belum siap.','error');});
 fetch('/api/config',{headers:{Accept:'application/json'},cache:'no-store'}).then(function(r){return r.json().then(function(d){if(!r.ok||d.status!=='ok')throw new Error(d.message||'Konfigurasi Supabase belum tersedia.');return d;});}).then(function(cfg){
  if(!window.supabase||!window.supabase.createClient)throw new Error('Library Supabase gagal dimuat. Periksa koneksi internet, lalu muat ulang halaman.');
  client=window.supabase.createClient(cfg.url,cfg.publishableKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false,storage:window.sessionStorage,storageKey:'tama-admin-session-v1'}});

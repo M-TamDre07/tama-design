@@ -161,14 +161,16 @@ function applyProfile(config = {}) {
   setText('#footerDescription', config.footerDescription);
 
   const links = [
-    ['TikTok', config.tiktokUrl || 'https://www.tiktok.com/@TamaAndrea01'],
-    ['Instagram', config.instagramUrl || 'https://www.instagram.com/tamaandrea.id/'],
-    ['GitHub', config.githubUrl || 'https://github.com/M-TamDre07']
+    ['TikTok', config.tiktokUrl || 'https://www.tiktok.com/@tamaandrea.id', 'web'],
+    ['Instagram', config.instagramUrl || 'https://www.instagram.com/m.andreatama/', 'web'],
+    ['Email', config.contactEmail || 'muhammadandreatama@outlook.com', 'email'],
+    ['GitHub', config.githubUrl || 'https://github.com/M-TamDre07', 'web']
   ];
   const holder = $('#socialLinks');
-  if (holder) holder.innerHTML = links.map(([label, rawUrl]) => {
-    const url = safeUrl(rawUrl);
-    return url ? '<a href="' + escapeHtml(url) + '" target="_blank" rel="noopener noreferrer">' +
+  if (holder) holder.innerHTML = links.map(([label, rawUrl, kind]) => {
+    const validEmail = kind === 'email' && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(rawUrl || ''));
+    const url = validEmail ? 'mailto:' + rawUrl : (kind === 'web' ? safeUrl(rawUrl) : '');
+    return url ? '<a href="' + escapeHtml(url) + '"' + (kind === 'web' ? ' target="_blank" rel="noopener noreferrer"' : '') + '>' +
       label + ' <span aria-hidden="true">↗</span></a>' : '';
   }).join('');
   // Keep the restored studio identity stable while preserving the personal-technology focus.

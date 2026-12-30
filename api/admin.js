@@ -346,6 +346,27 @@ async function getDashboard(actor) {
     rest('studio_achievements', { query: { select: 'id,title,issuer,description,achieved_on,media_asset_id,featured,sort_order,status,published_at,created_at,updated_at', order: 'sort_order.asc,achieved_on.desc.nullslast', limit: '200' } }).catch(error => { if (isMissingCmsSchema(error)) return []; throw error; }),
     rest('studio_news', { query: { select: 'id,title,slug,excerpt,content,category,cover_media_id,cover_image_url,status,published_at,created_at,updated_at', order: 'created_at.desc', limit: '200' } }).catch(error => { if (isMissingCmsSchema(error)) return []; throw error; })
   ]);
+  const studioMediaAssets = (results[17] || []).map(item => ({
+    ...item,
+    public_url: item.visibility === 'public'
+      ? publicMediaUrl(getSupabaseConfig(), item.bucket_id, item.object_path)
+      : ''
+  }));
+  const mediaById = new Map(studioMediaAssets.map(item => [item.id, item]));
+  const studioPortfolio = (results[14] || []).map(item => {
+    const asset = mediaById.get(item.media_asset_id);
+    return { ...item, image_url: asset && asset.public_url ? asset.public_url : (item.image_url || ''),
+      alt_text: asset && asset.alt_text ? asset.alt_text : (item.alt_text || item.title) };
+  });
+  const studioAchievements = (results[18] || []).map(item => {
+    const asset = mediaById.get(item.media_asset_id);
+    return { ...item, image_url: asset && asset.public_url ? asset.public_url : '',
+      alt_text: asset && asset.alt_text ? asset.alt_text : item.title };
+  });
+  const studioNews = (results[19] || []).map(item => {
+    const asset = mediaById.get(item.cover_media_id);
+    return { ...item, cover_public_url: asset && asset.public_url ? asset.public_url : (item.cover_image_url || '') };
+  });
   return {
     status: 'ok',
     account: { email: actor.email, name: actor.name },
@@ -363,12 +384,12 @@ async function getDashboard(actor) {
     receipts: results[11] || [],
     serviceNotes: results[12] || [],
     orderEvents: results[13] || [],
-    studioPortfolio: results[14] || [],
+    studioPortfolio,
     studioFaq: results[15] || [],
     studioPaymentMethods: results[16] || [],
-    studioMediaAssets: (results[17] || []).map(item => ({ ...item, public_url: item.visibility === 'public' ? publicMediaUrl(getSupabaseConfig(), item.bucket_id, item.object_path) : '' })),
-    studioAchievements: results[18] || [],
-    studioNews: results[19] || [],
+    studioMediaAssets,
+    studioAchievements,
+    studioNews,
     systemStatus: {
       database: 'connected',
       telegramConfigured: isTelegramConfigured(),

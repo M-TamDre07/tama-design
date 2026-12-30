@@ -8,6 +8,7 @@
 <title>Admin Workspace — Tama Andrea</title>
 <link rel="stylesheet" href="/css/admin.css"><link rel="stylesheet" href="/css/studio-maintenance.css">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js" integrity="sha384-TcHRA3zBbn+Lexh5n+Oil4guNPOS3rjNDpGRAN46u/s/mB2IZ50ceC6TYDU2yvgK" crossorigin="anonymous" referrerpolicy="no-referrer" defer></script>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" defer></script>
 <link rel="stylesheet" href="/css/admin-reference.css"><link rel="stylesheet" href="/css/media-cms.css"><link rel="stylesheet" href="/css/personal-admin.css">
 </head>
 <body>
@@ -18,7 +19,7 @@
   <span class="eyebrow">Private administration</span><h1 class="title">TA Admin.</h1>
   <p class="muted">Masuk ke ruang pengelolaan personal website. Setelah password benar, kode OTP sekali pakai akan dikirim ke grup Telegram privat admin.</p>
   <form id="loginForm">
-    <div class="field human-check"><label for="humanAnswer">Verifikasi sederhana</label><p id="humanQuestion" class="muted">Memuat tantangan…</p><div class="row-actions"><input id="humanAnswer" inputmode="numeric" autocomplete="off" required aria-describedby="humanHelp" placeholder="Jawaban"><button class="btn" id="refreshHumanBtn" type="button">Ganti soal</button></div><small id="humanHelp" class="muted">Pemeriksaan mandiri untuk mengurangi percobaan otomatis.</small></div>
+    <div class="field human-check"><label>Verifikasi keamanan Cloudflare</label><div id="humanChallengeWidget" aria-label="Cloudflare Turnstile"></div><div class="row-actions"><button class="btn" id="refreshHumanBtn" type="button">Ulangi verifikasi</button></div><small id="humanHelp" class="muted">Selesaikan verifikasi ini sebelum masuk. Token diverifikasi kembali di server.</small></div>
     <input id="humanTrap" name="website" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" class="hidden">
     <div class="field"><label for="email">Email admin</label><input id="email" type="email" autocomplete="username" required></div>
     <div class="field"><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required></div>
