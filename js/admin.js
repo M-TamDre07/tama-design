@@ -75,9 +75,10 @@ function renderSiteContent(){
  $('#siteHeroDescription').value=currentSiteConfig.brandVersion==='personal-tech-v1'?(currentSiteConfig.heroDescription||'Hi, saya Tama Andrea. Saya mengeksplorasi komputer, Linux, jaringan, teknologi digital, dan AI.'):'Hi, saya Tama Andrea. Saya mengeksplorasi komputer, Linux, jaringan, teknologi digital, dan AI—lalu mendokumentasikan hal yang saya pelajari, uji, dan temukan.';
  $('#siteStudioName').value=currentSiteConfig.studioName||'Tama Andrea';
  $('#siteLocationLabel').value=currentSiteConfig.tagline||'PERSONAL TECHNOLOGY / INDONESIA';
- $('#siteWhatsapp').value=currentSiteConfig.tiktokUrl||'https://www.tiktok.com/@TamaAndrea01';
+ $('#siteWhatsapp').value=currentSiteConfig.tiktokUrl||'https://www.tiktok.com/@tamaandrea.id';
  $('#siteFooterDescription').value=currentSiteConfig.footerDescription||'A personal space for technology, digital exploration, and continuous learning.';
- $('#siteRevisionPolicy').value=currentSiteConfig.instagramUrl||'https://www.instagram.com/tamaandrea.id/';
+ $('#siteRevisionPolicy').value=currentSiteConfig.instagramUrl||'https://www.instagram.com/m.andreatama/';
+ $('#siteContactEmail').value=currentSiteConfig.contactEmail||'muhammadandreatama@outlook.com';
  $('#siteGithubUrl').value=currentSiteConfig.githubUrl||'https://github.com/M-TamDre07';
  $('#siteAboutTitle').value=currentSiteConfig.aboutTitle||'Belajar, mencoba, lalu membagikan.';
  $('#siteAboutDescription').value=currentSiteConfig.aboutDescription||'Saya percaya teknologi paling menarik ketika kita tidak hanya menggunakannya, tetapi juga memahami cara kerjanya.';
@@ -248,6 +249,7 @@ $('#siteContentForm').addEventListener('submit',function(e){
   tagline:$('#siteLocationLabel').value.trim(),
   tiktokUrl:$('#siteWhatsapp').value.trim(),
   instagramUrl:$('#siteRevisionPolicy').value.trim(),
+  contactEmail:$('#siteContactEmail').value.trim(),
   githubUrl:$('#siteGithubUrl').value.trim(),
   aboutTitle:$('#siteAboutTitle').value.trim(),
   aboutDescription:$('#siteAboutDescription').value.trim(),
