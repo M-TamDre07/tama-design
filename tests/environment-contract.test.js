@@ -116,7 +116,12 @@ test('admin HTML, JavaScript, and stylesheets remain connected without inline co
 
   const linkedAssets = [...html.matchAll(/(?:href|src)="(\/[^"]+\.(?:css|js))"/gi)].map(match => match[1]);
   assert.ok(linkedAssets.includes('/js/admin.js'), 'admin controller must be linked from HTML');
-  assert.ok(html.includes('id="humanQuestion"'), 'admin must include first-party human verification');
+  assert.ok(html.includes('id="humanChallengeWidget"'), 'admin must include Cloudflare Turnstile');
+  assert.ok(html.includes('challenges.cloudflare.com/turnstile/v0/api.js'), 'admin must load the official Turnstile script');
+  const turnstile = fs.readFileSync(path.join(root, 'api/_lib/turnstile.js'), 'utf8');
+  const humanApi = fs.readFileSync(path.join(root, 'api/admin-human.js'), 'utf8');
+  assert.ok(turnstile.includes('/turnstile/v0/siteverify'), 'Turnstile must be verified server-side');
+  assert.ok(humanApi.includes("verifyTurnstile(body.turnstileToken, req, 'admin_login')"), 'admin login must require a server-verified token');
   assert.ok(html.includes('id="tab-security"'), 'admin must include device security panel');
   assert.ok(linkedAssets.includes('/css/admin.css'), 'admin stylesheet must be linked from HTML');
   for (const asset of linkedAssets) {
