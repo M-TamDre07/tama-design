@@ -150,6 +150,42 @@ function renderRecognition(recognitions) {
   if (note) note.textContent = (item.evidenceUrl || item.evidence_url) ? 'Evidence available' : 'Recognition recorded';
 }
 
+function renderAchievements(items) {
+  const grid = $('#achievementsGrid');
+  const featuredCard = $('#recognitionProof');
+  const rows = Array.isArray(items) ? items.filter((item) => item && item.title) : [];
+  if (!grid) return;
+  if (!rows.length) {
+    grid.replaceChildren();
+    return;
+  }
+  const featured = rows.find((item) => item.featured === true) || rows[0];
+  if (featuredCard && featured.image_url) {
+    let image = featuredCard.querySelector('.proof-recognition-image');
+    if (!image) {
+      image = document.createElement('img');
+      image.className = 'proof-recognition-image';
+      image.loading = 'lazy';
+      image.decoding = 'async';
+      const label = featuredCard.querySelector('.proof-card-index');
+      featuredCard.insertBefore(image, label || featuredCard.firstChild);
+    }
+    image.src = safeUrl(featured.image_url) || '';
+    image.alt = featured.alt_text || featured.title || 'Foto prestasi';
+    image.hidden = !image.src;
+  }
+  grid.innerHTML = rows.slice(0, 8).map((item) => {
+    const image = safeUrl(item.image_url);
+    const imageMarkup = image
+      ? '<img class="content-card-image" src="' + escapeHtml(image) + '" alt="' + escapeHtml(item.alt_text || item.title || 'Foto prestasi') + '" loading="lazy" decoding="async">'
+      : '<div class="content-card-image content-card-placeholder" aria-hidden="true"></div>';
+    return '<article class="content-card achievement-card" data-motion-card>' + imageMarkup +
+      '<div class="content-card-body"><div class="content-card-meta"><span>' + escapeHtml(item.issuer || 'ACHIEVEMENT') +
+      '</span><span>' + escapeHtml(item.achieved_on || '') + '</span></div><h3>' + escapeHtml(item.title) +
+      '</h3><p>' + escapeHtml(item.description || '') + '</p></div></article>';
+  }).join('');
+}
+
 function applyProfile(config = {}) {
   setText('#heroEyebrow', config.tagline || 'PERSONAL TECHNOLOGY / INDONESIA');
   setText('#heroTitle', config.heroTitleStart && config.heroTitleAccent
@@ -161,14 +197,20 @@ function applyProfile(config = {}) {
   setText('#footerDescription', config.footerDescription);
 
   const links = [
-    ['TikTok', config.tiktokUrl || 'https://www.tiktok.com/@TamaAndrea01'],
-    ['Instagram', config.instagramUrl || 'https://www.instagram.com/tamaandrea.id/'],
-    ['GitHub', config.githubUrl || 'https://github.com/M-TamDre07']
+    ['TikTok', config.tiktokUrl || 'https://www.tiktok.com/@tamaandrea.id'],
+    ['Instagram', config.instagramUrl || 'https://www.instagram.com/m.andreatama/'],
+    ['GitHub', config.githubUrl || 'https://github.com/M-TamDre07'],
+    ['Email', config.contactEmail ? 'mailto:' + config.contactEmail : 'mailto:muhammadandreatama@outlook.com']
   ];
   const holder = $('#socialLinks');
   if (holder) holder.innerHTML = links.map(([label, rawUrl]) => {
-    const url = safeUrl(rawUrl);
-    return url ? '<a href="' + escapeHtml(url) + '" target="_blank" rel="noopener noreferrer">' +
+    const email = label === 'Email' ? String(config.contactEmail || 'muhammadandreatama@outlook.com').trim() : '';
+    const validEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+    const url = label === 'Email'
+      ? (validEmail ? 'mailto:' + email : '')
+      : safeUrl(rawUrl);
+    const external = label === 'Email' ? '' : ' target="_blank" rel="noopener noreferrer"';
+    return url ? '<a href="' + escapeHtml(url) + '"' + external + '>' +
       label + ' <span aria-hidden="true">↗</span></a>' : '';
   }).join('');
   // Keep the restored studio identity stable while preserving the personal-technology focus.
@@ -246,7 +288,7 @@ function initializeMotion() {
 }
 
 async function loadDynamicContent() {
-  const contentRequest = fetch('/api/catalog?action=bootstrap&include=config,portfolio,news', {
+  const contentRequest = fetch('/api/catalog?action=bootstrap&include=config,portfolio,news,achievements', {
     headers: { Accept: 'application/json' }, cache: 'no-store', credentials: 'same-origin'
   }).then(async (response) => {
     if (!response.ok) throw new Error('Content endpoint returned ' + response.status);
@@ -265,10 +307,12 @@ async function loadDynamicContent() {
     applyProfile(data.config || {});
     renderNotes(data.news || []);
     renderExperiments(data.portfolio || []);
+    renderAchievements(data.achievements || []);
   } else {
     console.warn('Personal CMS content is temporarily unavailable.', contentResult.reason);
     renderNotes([]);
     renderExperiments([]);
+    renderAchievements([]);
   }
 
   if (ecosystemResult.status === 'fulfilled' && ecosystemResult.value.status === 'ok') {

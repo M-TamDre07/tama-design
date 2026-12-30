@@ -116,7 +116,8 @@ test('admin HTML, JavaScript, and stylesheets remain connected without inline co
 
   const linkedAssets = [...html.matchAll(/(?:href|src)="(\/[^"]+\.(?:css|js))"/gi)].map(match => match[1]);
   assert.ok(linkedAssets.includes('/js/admin.js'), 'admin controller must be linked from HTML');
-  assert.ok(html.includes('id="humanQuestion"'), 'admin must include first-party human verification');
+  assert.ok(html.includes('id="turnstileWidget"'), 'admin must include the Cloudflare Turnstile widget');
+  assert.ok(html.includes('https://challenges.cloudflare.com/turnstile/v0/api.js'), 'admin must load Turnstile from Cloudflare');
   assert.ok(html.includes('id="tab-security"'), 'admin must include device security panel');
   assert.ok(linkedAssets.includes('/css/admin.css'), 'admin stylesheet must be linked from HTML');
   for (const asset of linkedAssets) {
@@ -243,6 +244,7 @@ test('Vercel configuration serves the personal website and preserves private adm
     assert.doesNotMatch(styleSrc, /unsafe-inline/);
     assert.equal(styleSrc.trim(), "'self'");
     assert.match(map['content-security-policy'], /https:\/\/oimpglrxjgdifzmmdogz\.supabase\.co/);
+    assert.match(map['content-security-policy'], /https:\/\/challenges\.cloudflare\.com/);
     assert.doesNotMatch(map['content-security-policy'], /https:\/\/\*\.supabase\.co/);
     assert.match(map['content-security-policy'], /frame-ancestors 'none'/);
     assert.equal(map['x-frame-options'], 'DENY');
@@ -293,4 +295,39 @@ test('Tama Andrea Studio branding, card rhythm, skeleton loading, and sweep moti
     assert.ok(page.includes('/css/site-effects.css'), relative + ' needs shared motion styles');
     assert.ok(page.includes('/js/site-effects.js'), relative + ' needs shared loading lifecycle');
   }
+});
+
+
+test('admin OTP requires a valid Cloudflare Turnstile token on the server', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const root = path.join(__dirname, '..');
+  const adminHtml = fs.readFileSync(path.join(root, 'api/private-workspace/workspace.html'), 'utf8');
+  const adminJs = fs.readFileSync(path.join(root, 'js/admin.js'), 'utf8');
+  const otpApi = fs.readFileSync(path.join(root, 'api/admin-otp.js'), 'utf8');
+  assert.match(adminHtml, /challenges\.cloudflare\.com\/turnstile\/v0\/api\.js/);
+  assert.ok(adminHtml.includes('id="turnstileWidget"'));
+  assert.ok(adminJs.includes('turnstileWidgetId'));
+  assert.ok(adminJs.includes("requestTelegramOtp(token)"));
+  assert.ok(adminJs.includes('turnstileToken:token'));
+  assert.ok(otpApi.includes('challenges.cloudflare.com/turnstile/v0/siteverify'));
+  assert.ok(otpApi.includes("result.hostname !== 'tamaandrea.vercel.app'"));
+  assert.ok(otpApi.includes("result.action !== 'admin_login'"));
+  assert.ok(otpApi.includes('TURNSTILE_SECRET_KEY'));
+  assert.ok(!adminJs.includes('TURNSTILE_SECRET_KEY'), 'Turnstile secret must never enter browser code');
+});
+
+
+test('cross-site monitor alert endpoint is authenticated and sends through the existing Telegram server integration', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const root = path.join(__dirname, '..');
+  const endpoint = fs.readFileSync(path.join(root, 'api/site-monitor-alert.js'), 'utf8');
+  assert.ok(endpoint.includes("require('./_lib/telegram')"));
+  assert.ok(endpoint.includes('timingSafeEqual'));
+  assert.ok(endpoint.includes('SITE_MONITOR_WEBHOOK_SECRET'));
+  assert.ok(endpoint.includes("['down', 'recovered']"));
+  assert.ok(endpoint.includes('TELEGRAM_NOT_CONFIGURED'));
+  assert.ok(endpoint.includes('tamaandrea.vercel.app'));
+  assert.ok(endpoint.includes('linux-software-lab.vercel.app'));
 });

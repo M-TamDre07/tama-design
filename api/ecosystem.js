@@ -17,8 +17,8 @@ function publicProfileFallback() {
     website_url: 'https://tamaandrea.vercel.app/',
     brand_logo_url: 'https://tamaandrea.vercel.app/assets/images/brand/logo-tamaandreastudio.jpg',
     github_url: 'https://github.com/M-TamDre07',
-    instagram_url: 'https://www.instagram.com/tamaandrea.id/',
-    tiktok_url: 'https://www.tiktok.com/@TamaAndrea01'
+    instagram_url: 'https://www.instagram.com/m.andreatama/',
+    tiktok_url: 'https://www.tiktok.com/@tamaandrea.id'
   };
 }
 
@@ -236,7 +236,11 @@ async function getProfile() {
       brandLogoUrl: safeHttps(profile.brand_logo_url),
       githubUrl: safeHttps(profile.github_url),
       instagramUrl: safeHttps(profile.instagram_url),
-      tiktokUrl: safeHttps(profile.tiktok_url)
+      tiktokUrl: safeHttps(profile.tiktok_url),
+      contactEmail: (() => {
+        const email = cleanText(config && config.contactEmail, 254);
+        return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? email : '';
+      })()
     },
     recognitions: recognitions.map((item) => ({
       title: item.title,
