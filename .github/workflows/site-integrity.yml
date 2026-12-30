@@ -233,7 +233,7 @@ jobs:
               if marker not in html:
                   print(f'Missing Cloudflare Turnstile UI marker: {marker}')
                   sys.exit(1)
-          for marker in ('/turnstile/v0/siteverify', 'TURNSTILE_SECRET_KEY', 'result.success !== true'):
+          for marker in ('/turnstile/v0/siteverify', 'TURNSTILE_SECRET_KEY', 'result.success!==true'):
               if marker not in turnstile_helper:
                   print(f'Missing server-side Cloudflare Turnstile verification: {marker}')
                   sys.exit(1)
