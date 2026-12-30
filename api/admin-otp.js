@@ -27,17 +27,39 @@ function describeDevice(req, secret) {
     last_seen_at: new Date().toISOString()
   };
 }
-function verifyHumanProof(token, secret) {
-  const parts = String(token || '').split('.');
-  if (parts.length !== 2) return false;
-  const expected = createHmac('sha256', secret).update(parts[0]).digest();
-  let actual;
-  try { actual = Buffer.from(parts[1], 'hex'); } catch (_) { return false; }
-  if (expected.length !== actual.length || !require('node:crypto').timingSafeEqual(expected, actual)) return false;
+async function verifyTurnstileToken(token, req) {
+  const secret = String(process.env.TURNSTILE_SECRET_KEY || '').trim();
+  const responseToken = String(token || '').trim();
+  if (!secret) fail('Cloudflare Turnstile belum dikonfigurasi pada server.', 503, 'TURNSTILE_NOT_CONFIGURED');
+  if (!responseToken || responseToken.length > 4096) fail('Selesaikan pemeriksaan Cloudflare terlebih dahulu.', 403, 'TURNSTILE_REQUIRED');
+
+  const form = new URLSearchParams();
+  form.set('secret', secret);
+  form.set('response', responseToken);
+  const remoteIp = String(req.headers['x-real-ip'] || req.headers['x-forwarded-for'] || '')
+    .split(',')[0].trim();
+  if (remoteIp) form.set('remoteip', remoteIp);
+  let result;
   try {
-    const payload = JSON.parse(Buffer.from(parts[0], 'base64url').toString('utf8'));
-    return payload.purpose === 'admin-human-proof' && Number(payload.exp) > Date.now();
-  } catch (_) { return false; }
+    const response = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: form,
+      cache: 'no-store',
+      signal: AbortSignal.timeout(8000)
+    });
+    if (!response.ok) fail('Layanan Cloudflare tidak dapat dihubungi.', 503, 'TURNSTILE_UNAVAILABLE');
+    result = await response.json();
+  } catch (error) {
+    if (error && error.statusCode) throw error;
+    fail('Layanan Cloudflare tidak dapat dihubungi.', 503, 'TURNSTILE_UNAVAILABLE');
+  }
+  if (!result || result.success !== true
+    || result.hostname !== 'tamaandrea.vercel.app'
+    || result.action !== 'admin_login') {
+    fail('Pemeriksaan Cloudflare gagal atau kedaluwarsa. Coba lagi.', 403, 'TURNSTILE_INVALID');
+  }
+  return true;
 }
 
 function hashSessionId(sessionId) {
@@ -90,8 +112,8 @@ async function getAdminIdentity(req) {
     secret: cfg.secretKey
   };
 }
-async function requestOtp(req, res, actor, humanProof) {
-  if (!verifyHumanProof(humanProof, actor.secret)) fail('Verifikasi manusia diperlukan sebelum meminta OTP.', 403, 'HUMAN_VERIFICATION_REQUIRED');
+async function requestOtp(req, res, actor, turnstileToken) {
+  await verifyTurnstileToken(turnstileToken, req);
   await enforceRateLimit(req, 'admin-telegram-otp-request', 3, 3600, actor.id);
   if (!isTelegramConfigured()) fail('Telegram belum dikonfigurasi pada server.', 503, 'TELEGRAM_NOT_CONFIGURED');
   const now = Date.now();
@@ -170,7 +192,7 @@ module.exports = async function adminOtpHandler(req, res) {
     const body = await parseRequestBody(req);
     const actor = await getAdminIdentity(req);
     const action = String(body.action || '').trim();
-    if (action === 'request') return await requestOtp(req, res, actor, body.humanProof);
+    if (action === 'request') return await requestOtp(req, res, actor, body.turnstileToken);
     if (action === 'verify') return await verifyOtp(req, res, actor, body);
     fail('Action verifikasi tidak dikenal.', 400, 'UNKNOWN_ACTION');
   } catch (error) {
