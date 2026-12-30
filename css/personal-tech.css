@@ -442,6 +442,22 @@ button { font: inherit; }
   box-shadow: var(--shadow-small);
 }
 .proof-card-index { color: #655f55; }
+.proof-recognition-image {
+  display: block;
+  width: calc(100% + 44px);
+  max-width: none;
+  height: auto;
+  max-height: 230px;
+  aspect-ratio: 16 / 9;
+  margin: -22px -22px 18px;
+  border-bottom: 2px solid var(--ink);
+  object-fit: cover;
+  background: var(--blue-soft);
+}
+.achievement-grid { margin-top: 18px; }
+.achievement-card .content-card-image { aspect-ratio: 16 / 10; }
+.achievement-card h3 { font-size: 19px; }
+.achievement-card p { font-size: 12px; }
 .proof-card h3 {
   margin: 24px 0 10px;
   font-size: 23px;
