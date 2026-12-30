@@ -204,8 +204,13 @@ function applyProfile(config = {}) {
   ];
   const holder = $('#socialLinks');
   if (holder) holder.innerHTML = links.map(([label, rawUrl]) => {
-    const url = safeUrl(rawUrl);
-    return url ? '<a href="' + escapeHtml(url) + '" target="_blank" rel="noopener noreferrer">' +
+    const email = label === 'Email' ? String(config.contactEmail || 'muhammadandreatama@outlook.com').trim() : '';
+    const validEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+    const url = label === 'Email'
+      ? (validEmail ? 'mailto:' + email : '')
+      : safeUrl(rawUrl);
+    const external = label === 'Email' ? '' : ' target="_blank" rel="noopener noreferrer"';
+    return url ? '<a href="' + escapeHtml(url) + '"' + external + '>' +
       label + ' <span aria-hidden="true">↗</span></a>' : '';
   }).join('');
   // Keep the restored studio identity stable while preserving the personal-technology focus.
