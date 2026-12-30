@@ -316,3 +316,18 @@ test('admin OTP requires a valid Cloudflare Turnstile token on the server', () =
   assert.ok(otpApi.includes('TURNSTILE_SECRET_KEY'));
   assert.ok(!adminJs.includes('TURNSTILE_SECRET_KEY'), 'Turnstile secret must never enter browser code');
 });
+
+
+test('cross-site monitor alert endpoint is authenticated and sends through the existing Telegram server integration', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const root = path.join(__dirname, '..');
+  const endpoint = fs.readFileSync(path.join(root, 'api/site-monitor-alert.js'), 'utf8');
+  assert.ok(endpoint.includes("require('./_lib/telegram')"));
+  assert.ok(endpoint.includes('timingSafeEqual'));
+  assert.ok(endpoint.includes('SITE_MONITOR_WEBHOOK_SECRET'));
+  assert.ok(endpoint.includes("['down', 'recovered']"));
+  assert.ok(endpoint.includes('TELEGRAM_NOT_CONFIGURED'));
+  assert.ok(endpoint.includes('tamaandrea.vercel.app'));
+  assert.ok(endpoint.includes('linux-software-lab.vercel.app'));
+});
