@@ -239,7 +239,7 @@ async function getProfile() {
       tiktokUrl: safeHttps(profile.tiktok_url),
       contactEmail: (() => {
         const email = cleanText(config && config.contactEmail, 254);
-        return /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email) ? email : '';
+        return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? email : '';
       })()
     },
     recognitions: recognitions.map((item) => ({
