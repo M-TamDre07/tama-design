@@ -52,6 +52,7 @@ jobs:
             api/news-sitemap.js
             api/_lib/db.js
             api/_lib/telegram.js
+            api/_lib/turnstile.js
             supabase/migrations/20261019115625_tama_andrea_core.sql
             supabase/migrations/20261019120513_harden_backend_indexes.sql
             supabase/migrations/20261019133524_website_message_inbox.sql
@@ -213,7 +214,7 @@ jobs:
           if re.search(r'<style\b|\sstyle=', html, re.I):
               print('Admin page must use external CSS without inline styles.')
               sys.exit(1)
-          for marker in ('data-tab="messages"', 'data-tab="notifications"', 'data-tab="portfolio"', 'data-tab="faq"', 'data-tab="payments"', 'data-tab="billing"', 'id="websiteMessagesBody"', 'id="notificationsBody"', 'id="transactionForm"', 'id="portfolioForm"', 'id="faqForm"', 'id="paymentForm"', 'id="humanQuestion"', 'id="tab-security"'):
+          for marker in ('data-tab="messages"', 'data-tab="notifications"', 'data-tab="portfolio"', 'data-tab="faq"', 'data-tab="payments"', 'data-tab="billing"', 'id="websiteMessagesBody"', 'id="notificationsBody"', 'id="transactionForm"', 'id="portfolioForm"', 'id="faqForm"', 'id="paymentForm"', 'id="humanChallengeWidget"', 'id="tab-security"'):
               if marker not in html:
                   print(f'Missing admin dashboard UI marker: {marker}')
                   sys.exit(1)
@@ -225,6 +226,20 @@ jobs:
               if marker not in admin_js:
                   print(f'Missing admin controller safety/operations marker: {marker}')
                   sys.exit(1)
+
+          turnstile_helper = (root / 'api/_lib/turnstile.js').read_text(encoding='utf-8')
+          human_api = (root / 'api/admin-human.js').read_text(encoding='utf-8')
+          for marker in ('challenges.cloudflare.com/turnstile/v0/api.js', 'id="humanChallengeWidget"'):
+              if marker not in html:
+                  print(f'Missing Cloudflare Turnstile UI marker: {marker}')
+                  sys.exit(1)
+          for marker in ('/turnstile/v0/siteverify', 'TURNSTILE_SECRET_KEY', 'result.success !== true'):
+              if marker not in turnstile_helper:
+                  print(f'Missing server-side Cloudflare Turnstile verification: {marker}')
+                  sys.exit(1)
+          if "verifyTurnstile(body.turnstileToken,req,'admin_login')" not in human_api.replace(' ', ''):
+              print('Admin human verification must require a server-verified Cloudflare token.')
+              sys.exit(1)
           for marker in ('admin_store_otp_challenge', 'admin_consume_otp_challenge', 'createHmac', 'randomInt', 'verifyHumanProof'):
               if marker not in otp_api:
                   print(f'Missing atomic Telegram OTP security marker: {marker}')
