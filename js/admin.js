@@ -1,6 +1,6 @@
 (function(){
 'use strict';
-var client=null, challengeId='', humanChallengeToken='', humanProof='', currentDeviceSessions=[], currentOrders=[], currentCustomers=[], currentSchedule=[], currentAudit=[], currentMessages=[], currentNotifications=[], currentErrorLogs=[], currentStudioServices=[], currentStudioReviews=[], currentSiteConfig={}, currentTransactions=[], currentReceipts=[], currentServiceNotes=[], currentOrderEvents=[], currentPortfolio=[], currentFaq=[], currentPaymentMethods=[], currentMediaAssets=[], currentAchievements=[], currentNews=[];
+var client=null, challengeId='', turnstileToken='', turnstileWidgetId=null, currentDeviceSessions=[], currentOrders=[], currentCustomers=[], currentSchedule=[], currentAudit=[], currentMessages=[], currentNotifications=[], currentErrorLogs=[], currentStudioServices=[], currentStudioReviews=[], currentSiteConfig={}, currentTransactions=[], currentReceipts=[], currentServiceNotes=[], currentOrderEvents=[], currentPortfolio=[], currentFaq=[], currentPaymentMethods=[], currentMediaAssets=[], currentAchievements=[], currentNews=[];
 var $=function(selector){return document.querySelector(selector);};
 function escapeHtml(value){return String(value==null?'':value).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function showStatus(element,message,type){element.textContent=message||'';element.className='status'+(type?' '+type:'');}
@@ -187,7 +187,29 @@ function loadDashboard(){
  });
 }
 function showDashboard(){ $('#authView').classList.add('hidden');$('#dashboardView').classList.remove('hidden');loadDashboard().catch(function(err){showStatus($('#dashboardStatus'),err.message,'error');});}
-function loadHumanChallenge(){humanProof='';$('#humanAnswer').value='';return fetch('/api/admin-human',{headers:{Accept:'application/json'},cache:'no-store'}).then(function(r){return r.json().then(function(d){if(!r.ok||d.status!=='ok')throw new Error(d.message||'Verifikasi tidak tersedia.');humanChallengeToken=d.challengeToken;$('#humanQuestion').textContent=d.question;});});}
+function renderTurnstileWidget(){
+ var mount=$('#turnstileWidget');
+ if(!mount||turnstileWidgetId!==null)return;
+ if(!window.turnstile||typeof window.turnstile.render!=='function'){showAuth('Cloudflare Turnstile belum termuat. Periksa koneksi lalu muat ulang.','error');return;}
+ turnstileWidgetId=window.turnstile.render(mount,{
+  sitekey:'0x4AAAAAAHJoic2ZIQ3XwtuQ',
+  action:'admin_login',
+  theme:'auto',
+  callback:function(token){turnstileToken=token;},
+  'expired-callback':function(){turnstileToken='';},
+  'error-callback':function(){turnstileToken='';}
+ });
+}
+function getTurnstileToken(){
+ if(!window.turnstile||turnstileWidgetId===null)throw new Error('Cloudflare Turnstile belum siap. Muat ulang halaman.');
+ var token=window.turnstile.getResponse(turnstileWidgetId)||turnstileToken;
+ if(!token)throw new Error('Selesaikan pemeriksaan Cloudflare Turnstile terlebih dahulu.');
+ return token;
+}
+function resetTurnstileWidget(){
+ turnstileToken='';
+ if(window.turnstile&&turnstileWidgetId!==null)window.turnstile.reset(turnstileWidgetId);
+}
 function loadDeviceSessions(){showStatus($('#securityStatus'),'Memuat sesi perangkat…');return apiAdmin('security-sessions').then(function(d){currentDeviceSessions=d.sessions||[];renderDeviceSessions();showStatus($('#securityStatus'),d.schemaReady===false?'Skema pencatatan perangkat belum diterapkan ke Supabase.':'Data sesi perangkat diperbarui.',d.schemaReady===false?'':'ok');});}
 function renderDeviceSessions(){var body=$('#deviceSessionsBody');if(!body)return;body.innerHTML=currentDeviceSessions.map(function(s){var revoked=!!s.revokedAt;return '<tr data-device-session="'+escapeHtml(s.id)+'"><td>'+escapeHtml(s.deviceLabel)+'<small>'+escapeHtml(s.operatingSystem)+'</small></td><td>'+escapeHtml(s.browser)+'</td><td><code>'+escapeHtml(s.ipHash||'—')+'</code></td><td>'+escapeHtml(fmtDate(s.lastSeenAt||s.createdAt))+'</td><td>'+(revoked?'Dicabut':'Aktif')+'</td><td>'+(revoked?'—':'<button class="btn revoke-device-session" type="button">Cabut sesi</button>')+'</td></tr>';}).join('')||'<tr><td colspan="6">Belum ada catatan sesi perangkat. Login berikutnya akan tercatat.</td></tr>';}
 function adminOtpRequest(action,payload){
@@ -198,30 +220,30 @@ function adminOtpRequest(action,payload){
    .then(function(response){return response.json().then(function(data){if(!response.ok||data.status==='error')throw new Error(data.message||'Verifikasi Telegram gagal.');return data;});});
  });
 }
-function requestTelegramOtp(){
+function requestTelegramOtp(token){
  $('#mfaPanel').classList.remove('hidden');
  $('#mfaQr').classList.add('hidden');$('#mfaSecret').classList.add('hidden');
  $('#mfaCode').value='';$('#mfaCode').setAttribute('inputmode','numeric');$('#mfaCode').setAttribute('maxlength','6');
  $('#mfaTitle').textContent='Verifikasi melalui Telegram';
  $('#mfaText').textContent='Kode enam digit telah diminta ke grup Telegram privat admin. Kode berlaku selama lima menit.';
- showAuth('Mengirim kode verifikasi ke grup Telegram…');
- return adminOtpRequest('request',{humanProof:humanProof}).then(function(result){
+ showAuth('Memeriksa Cloudflare dan mengirim kode Telegram…');
+ return adminOtpRequest('request',{turnstileToken:token}).then(function(result){
+  resetTurnstileWidget();
   challengeId=result.challengeId;
   showAuth(result.message||'Kode OTP dikirim. Periksa grup Telegram admin.','ok');
- }).catch(function(err){showAuth(err.message||'Tidak dapat mengirim OTP Telegram.','error');throw err;});
+ }).catch(function(err){resetTurnstileWidget();showAuth(err.message||'Tidak dapat mengirim OTP Telegram.','error');throw err;});
 }
 $('#loginForm').addEventListener('submit',function(e){
  e.preventDefault();if(!client){showAuth('Konfigurasi Supabase belum siap.','error');return;}
  if($('#humanTrap').value){showAuth('Permintaan tidak dapat diproses.','error');return;}
- var button=$('#loginBtn');button.disabled=true;showAuth('Memeriksa verifikasi…');
- fetch('/api/admin-human',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({challengeToken:humanChallengeToken,answer:$('#humanAnswer').value})})
- .then(function(r){return r.json().then(function(d){if(!r.ok||d.status!=='ok')throw new Error(d.message||'Verifikasi gagal.');humanProof=d.proof;return d;});})
- .then(function(){showAuth('Memeriksa akun admin…');return client.auth.signInWithPassword({email:$('#email').value.trim(),password:$('#password').value});})
- .then(function(r){if(r.error)throw r.error;return requestTelegramOtp();})
- .catch(function(err){showAuth(err.message||'Login gagal.','error');loadHumanChallenge().catch(function(){});})
+ var token;
+ try{token=getTurnstileToken();}catch(err){showAuth(err.message,'error');return;}
+ var button=$('#loginBtn');button.disabled=true;showAuth('Memeriksa akun admin…');
+ client.auth.signInWithPassword({email:$('#email').value.trim(),password:$('#password').value})
+ .then(function(r){if(r.error)throw r.error;return requestTelegramOtp(token);})
+ .catch(function(err){showAuth(err.message||'Login gagal.','error');resetTurnstileWidget();})
  .finally(function(){button.disabled=false;});
 });
-$('#refreshHumanBtn').addEventListener('click',function(){loadHumanChallenge().catch(function(err){showAuth(err.message,'error');});});
 $('#refreshSecurityBtn').addEventListener('click',function(){loadDeviceSessions().catch(function(err){showStatus($('#securityStatus'),err.message,'error');});});
 $('#deviceSessionsBody').addEventListener('click',function(e){
  var button=e.target.closest('.revoke-device-session');if(!button)return;
